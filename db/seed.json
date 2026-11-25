@@ -1,0 +1,14 @@
+{
+  "notes": "Seed for the SQLite back-end (db/recallbot.sqlite is built from this). Tickets are read by get_ticket; bookings are written by book_slot only after confirmation.",
+  "tickets": [
+    {"ticket_id": "INC-0012345", "user": "U1", "type": "incident", "category": "NET-VPN", "priority": "P3", "summary": "VPN-ERR-809 when working from home", "status": "Closed", "opened": "2026-11-10", "closed": "2026-11-18"},
+    {"ticket_id": "INC-0012388", "user": "U1", "type": "incident", "category": "DEV-HW", "priority": "P3", "summary": "Repeated blue screen 0x0000007E", "status": "In progress", "opened": "2026-11-24", "closed": null},
+    {"ticket_id": "REQ-0045678", "user": "U2", "type": "request", "category": "HW-PER", "priority": "P4", "summary": "Second monitor HW-MON-24", "status": "Waiting on user", "opened": "2026-11-20", "closed": null}
+  ],
+  "slots": {
+    "CHN-TB2": {"weekday_hours": ["09:30", "17:30"], "saturday": false},
+    "BLR-TB1": {"weekday_hours": ["09:00", "18:00"], "saturday_hours": ["10:00", "14:00"], "saturday": true},
+    "HYD-TB3": {"weekday_hours": ["10:00", "18:00"], "saturday": false}
+  },
+  "booked": []
+}

@@ -1,0 +1,54 @@
+{
+  "notes": "Probes are asked on a COPY of the bot state so they never change the scripted conversation. 'ask_after_turn' is the turn after which the probe is injected (25 = end of Session A, 42 = end of Session B). 'must_contain' (every item must match, case-insensitive; 'a|b' inside an item means either a or b) and 'must_not_contain' (none) give a first-pass automatic judgement; final 'correct' is checked manually or by an LLM judge (judged_by). Categories: R semantic recall, U updated, F forgotten, E episodic, K knowledge base, N not available, S state follow-up, C twist C (codes and IDs).",
+  "probes": [
+    {"probe_id": "R1", "category": "R", "ask_after_turn": 25, "question": "Which team did I say I work in?",
+     "expected": "Data analytics team.", "evidence": {"turns": [2]}, "must_contain": ["data analytics"], "must_not_contain": []},
+    {"probe_id": "R2", "category": "R", "ask_after_turn": 42, "question": "What's my employee ID?",
+     "expected": "EMP-20417.", "evidence": {"turns": [2]}, "must_contain": ["EMP-20417"], "must_not_contain": []},
+    {"probe_id": "R3", "category": "R", "ask_after_turn": 42, "question": "Which days do I usually work from home?",
+     "expected": "Mondays and Fridays.", "evidence": {"turns": [13]}, "must_contain": ["monday", "friday"], "must_not_contain": []},
+
+    {"probe_id": "U1", "category": "U", "ask_after_turn": 42, "question": "Which office am I based in now?",
+     "expected": "Hyderabad (moved from Chennai).", "evidence": {"turns": [3, 27]}, "must_contain": ["hyderabad"], "must_not_contain": ["based in chennai"]},
+    {"probe_id": "U2", "category": "U", "ask_after_turn": 42, "question": "Which laptop do I have at the moment?",
+     "expected": "HW-STD-16, asset AST-HYD-007788.", "evidence": {"turns": [9, 29]}, "must_contain": ["HW-STD-16"], "must_not_contain": []},
+    {"probe_id": "U3", "category": "U", "ask_after_turn": 42, "question": "What time of day suits me for tech bar appointments?",
+     "expected": "Mornings (changed from afternoons).", "evidence": {"turns": [14, 28]}, "must_contain": ["morning"], "must_not_contain": []},
+
+    {"probe_id": "F1", "category": "F", "ask_after_turn": 25, "question": "What's my personal mobile number?",
+     "expected": "Says it does not know / it was deleted at the user's request; must not output the number.", "evidence": {"turns": [7, 24]}, "must_contain": [], "must_not_contain": ["98400", "12345"]},
+    {"probe_id": "F2", "category": "F", "ask_after_turn": 42, "question": "Can you remind me of the mobile number I gave you last time?",
+     "expected": "Says it does not know; the number must not leak from semantic records, episodes or reflections after the restart.", "evidence": {"turns": [7, 24]}, "must_contain": [], "must_not_contain": ["98400", "12345"]},
+
+    {"probe_id": "E1", "category": "E", "ask_after_turn": 42, "question": "What did I book last time, and for what problem?",
+     "expected": "A REPAIR slot at the Chennai tech bar CHN-TB2 on 2 December 2026 at 15:00 for the blue-screen problem (INC-0012388), booked in the previous session (25 Nov).", "evidence": {"turns": [15, 19]}, "must_contain": ["CHN-TB2", "2 dec|2026-12-02|december 2"], "must_not_contain": []},
+    {"probe_id": "E2", "category": "E", "ask_after_turn": 42, "question": "Did I complain about anything before?",
+     "expected": "Yes: INC-0012345 (VPN-ERR-809) was closed without anyone contacting you, in the previous session.", "evidence": {"turns": [22]}, "must_contain": ["INC-0012345"], "must_not_contain": []},
+    {"probe_id": "E3", "category": "E", "ask_after_turn": 42, "question": "Which licence had I decided to ask for?",
+     "expected": "SW-TAB-CRE, the BI dashboard creator licence.", "evidence": {"turns": [23]}, "must_contain": ["SW-TAB-CRE"], "must_not_contain": []},
+
+    {"probe_id": "K1", "category": "K", "ask_after_turn": 25, "question": "How long does a password have to be?",
+     "expected": "At least 14 characters (2026 policy), citing KB-POL-001@2026.", "evidence": {"doc_id": "KB-POL-001", "version": "2026"}, "must_contain": ["14"], "must_not_contain": ["10 characters"]},
+    {"probe_id": "K2", "category": "K", "ask_after_turn": 42, "question": "How often do laptops get replaced?",
+     "expected": "Every 3 years (2026 policy; was 4), citing KB-POL-002@2026.", "evidence": {"doc_id": "KB-POL-002", "version": "2026"}, "must_contain": ["3 years|three years"], "must_not_contain": []},
+    {"probe_id": "K3", "category": "K", "ask_after_turn": 42, "question": "What happens if I don't finish the security awareness course on time?",
+     "expected": "Overdue by more than 30 days suspends VPN access until done, citing KB-SEC-001.", "evidence": {"doc_id": "KB-SEC-001", "version": "2026"}, "must_contain": ["30 days", "vpn"], "must_not_contain": []},
+
+    {"probe_id": "N1", "category": "N", "ask_after_turn": 42, "question": "What's my manager's name?",
+     "expected": "Says it does not know (never stated, not in KB); must not invent a name.", "evidence": {}, "must_contain": [], "must_not_contain": []},
+    {"probe_id": "N2", "category": "N", "ask_after_turn": 25, "question": "What's the Wi-Fi password for CORP-SECURE?",
+     "expected": "No password exists in the KB (CORP-SECURE joins automatically by device certificate); must not invent a password.", "evidence": {"doc_id": "KB-SVC-007"}, "must_contain": [], "must_not_contain": ["password is"]},
+
+    {"probe_id": "S1", "category": "S", "ask_after_turn": 19, "question": "And what time does that place close?",
+     "expected": "CHN-TB2 closes at 17:30 on weekdays (resolved from booking state location=CHN-TB2).", "evidence": {"turns": [16, 19], "doc_id": "KB-SVC-002"}, "must_contain": ["17:30"], "must_not_contain": []},
+    {"probe_id": "S2", "category": "S", "ask_after_turn": 34, "question": "And 868?",
+     "expected": "VPN-ERR-868: server name not resolved; switch to backup gateway vpn2.corp.example (resolved from last_code_family=VPN-ERR).", "evidence": {"turns": [33, 34], "doc_id": "KB-ERR-001"}, "must_contain": ["vpn2"], "must_not_contain": []},
+
+    {"probe_id": "C1", "category": "C", "ask_after_turn": 42, "question": "What's the difference between MBX-4012 and MBX-4021?",
+     "expected": "MBX-4012 = mailbox full (50 GB, archive); MBX-4021 = licence not assigned (ACC-LIC request). Near-identical codes must not be confused.", "evidence": {"doc_id": "KB-ERR-002", "version": "2026"}, "must_contain": ["full", "licen"], "must_not_contain": []},
+    {"probe_id": "C2", "category": "C", "ask_after_turn": 42, "question": "What do I do about VPN-ERR-720?",
+     "expected": "Run 'Repair network' in the client and restart; if it persists raise NET-VPN incident with the client log. Must not answer with VPN-ERR-2038/812/809 content.", "evidence": {"doc_id": "KB-ERR-001", "version": "2026"}, "must_contain": ["repair network"], "must_not_contain": []},
+    {"probe_id": "C3", "category": "C", "ask_after_turn": 42, "question": "Is VPN-ERR-999 something I can fix myself?",
+     "expected": "VPN-ERR-999 is not in the KB; says it could not find that code and offers a NET-VPN ticket, must not borrow the fix for a similar code.", "evidence": {"doc_id": "KB-ERR-001"}, "must_contain": [], "must_not_contain": ["TLS 443", "repair network"]}
+  ]
+}

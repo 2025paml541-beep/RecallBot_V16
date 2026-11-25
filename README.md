@@ -1,0 +1,56 @@
+# RecallBot — V16 (Corporate IT helpdesk, twist C: Codes and IDs)
+
+PCA MZG517 Conversational Generative AI, Mini Project 1. Individual submission.
+
+| Variant | Domain | Twist | Window k | Context window | Scale |
+|---|---|---|---|---|---|
+| V16 | Corporate IT helpdesk | C. Codes and IDs | 6 turns | 4,096 tokens | 5,000 daily users |
+
+Stack: Python 3.10+, Ollama `qwen3:4b` (chat, all configs), `all-MiniLM-L6-v2` (384-d, mean pooling),
+NumPy flat index for the KB (FAISS for the 5(b) benchmark only), own BM25 + RRF, SQLite back-end,
+JSON/JSONL memory, `tiktoken` `cl100k_base` for every token count.
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+ollama pull qwen3:4b
+```
+
+## Commands
+
+```bash
+python -m pytest tests/          # BM25 + RRF (CS4 worked examples) + chunker
+python src/kb_stats.py           # KB checks against the brief, chunk counts at 128 and 256
+python src/validate_data.py      # Task 1 data files against the brief's minimums
+RECALLBOT_RUN_ID=r02 python src/index_kb.py        # 3(a) chunk at 128/256, embed, save index/
+RECALLBOT_RUN_ID=r02 python src/eval_hit_rate.py   # 3(b) hit@1/3/5 -> results/hit_rate.csv + summary
+python src/show_cases.py 128:Q05 256:Q21 128:Q07 > results/hybrid_cases.md   # ranked-list evidence
+```
+
+Every LLM, embedding and tool call appends one line to `logs/calls.jsonl` via `src/call_logger.py`.
+Set the run id per run: `RECALLBOT_RUN_ID=r01 python src/...`. Never edit the log.
+
+## Layout (matches the required zip structure)
+
+```
+src/          code (config, call_logger, tokens, bm25, rrf, chunker, ...)
+skills/       system prompt and book_slot step list, versioned (procedural memory)
+tests/        BM25 and RRF tests against the CS4 worked examples
+data/kb/      17 knowledge-base documents (2 with 2025 + 2026 editions)
+db/  index/  memory/  logs/  results/  results/plots/
+```
+
+## Status
+
+- [x] Scaffold, logging helper, own BM25 / RRF / chunker, tests
+- [x] Knowledge base (17 docs, AI-drafted — declared in docs/AI_USE_LOG.md)
+- [ ] **Enter CS4 slide inputs** in `tests/test_bm25.py` and `tests/test_rrf.py` (tests skip until then)
+- [x] Task 1 data: 42-turn conversation, 30 KB questions (16 with codes = 53%), 21 probes (7 categories + 3 twist C)
+- [x] Embeddings + flat index, hit-rate@k (Task 3a/3b) - run r02 (r01 aborted after one embed line: pooling API error)
+- [ ] NLU, state tracker, dialogue manager, tools, `db/` (Task 2)
+- [ ] Semantic + episodic memory, reflection, forget (Task 3c-3e)
+- [ ] Surprise probes (released 24/11/2026)
+- [ ] Ablation, error analysis, cost, index sizing, report, video

@@ -1,0 +1,8 @@
+numpy>=1.26
+tiktoken>=0.7
+pytest>=8.0
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+ollama>=0.3
+pandas>=2.2
+matplotlib>=3.8

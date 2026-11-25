@@ -1,0 +1,25 @@
+{
+  "embedding": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "dim": 384,
+    "pooling": "mean",
+    "normalised": true,
+    "max_seq_length": 256
+  },
+  "overlap_ratio": 0.15,
+  "index_type": "flat (NumPy exact inner product)",
+  "sizes": {
+    "128": {
+      "chunks": 70,
+      "overlap_tokens": 19,
+      "dim": 384,
+      "mean_tokens": 115.3
+    },
+    "256": {
+      "chunks": 37,
+      "overlap_tokens": 38,
+      "dim": 384,
+      "mean_tokens": 211.5
+    }
+  }
+}
