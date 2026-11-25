@@ -47,7 +47,7 @@ db/  index/  memory/  logs/  results/  results/plots/
 
 - [x] Scaffold, logging helper, own BM25 / RRF / chunker, tests
 - [x] Knowledge base (17 docs, AI-drafted — declared in docs/AI_USE_LOG.md)
-- [ ] **Enter CS4 slide inputs** in `tests/test_bm25.py` and `tests/test_rrf.py` (tests skip until then)
+- [x] CS4 worked examples in tests: BM25 = 4.160 (slides 36-37), RRF A, B, C, D, then E/F tied at k=60 (slides 45-46)
 - [x] Task 1 data: 42-turn conversation, 30 KB questions (16 with codes = 53%), 21 probes (7 categories + 3 twist C)
 - [x] Embeddings + flat index, hit-rate@k (Task 3a/3b) - run r02 (r01 aborted after one embed line: pooling API error)
 - [ ] NLU, state tracker, dialogue manager, tools, `db/` (Task 2)

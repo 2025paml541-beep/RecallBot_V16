@@ -1,8 +1,9 @@
-"""BM25 tests. The CS4 worked example is REQUIRED by the brief (score 4.160 with the slide's inputs).
+"""BM25 tests, including the CS4 worked example required by the brief.
 
-TODO (Karthikeyan): copy the exact inputs from the CS4 slide into CS4_BM25_TERMS below
-(one dict per query term) and set CS4_IDF_VARIANT to the idf formula the slide uses.
-Until then that test is skipped, and the submission checklist is NOT met.
+CS4-RetrievalSystems slides 36-37: corpus of 1000 docs, average length 50 terms,
+query "machine learning", document D (12 terms) with tf(machine)=2, tf(learning)=3,
+df(machine)=300, df(learning)=400, k1=1.5, b=0.75, IDF = log[(N - n + 0.5)/(n + 0.5) + 1].
+Unrounded score is 4.160; the slide shows 4.159 because it rounds each step.
 """
 import math
 
@@ -10,20 +11,33 @@ import pytest
 
 from bm25 import BM25, idf, term_score, tokenize
 
-# ---- CS4 worked example (fill in from the slide) -----------------------------
-CS4_K1 = 1.2
+# ---- CS4 worked example (slides 36-37) ----------------------------------------
+CS4_K1 = 1.5
 CS4_B = 0.75
-CS4_IDF_VARIANT = "plus1"   # or "classic" -- whichever the slide uses
-# Example shape: {"tf": 3, "df": 2, "N": 10, "dl": 120, "avgdl": 100}
-CS4_BM25_TERMS: list[dict] = []
+CS4_IDF_VARIANT = "plus1"   # slide: log[(N - n + 0.5) / (n + 0.5) + 1]
+CS4_BM25_TERMS = [
+    {"term": "machine", "tf": 2, "df": 300, "N": 1000, "dl": 12, "avgdl": 50},
+    {"term": "learning", "tf": 3, "df": 400, "N": 1000, "dl": 12, "avgdl": 50},
+]
 CS4_EXPECTED = 4.160
 
 
-@pytest.mark.skipif(not CS4_BM25_TERMS, reason="CS4 slide inputs not entered yet")
+def _cs4(t):
+    return term_score(t["tf"], t["df"], t["N"], t["dl"], t["avgdl"], CS4_K1, CS4_B, CS4_IDF_VARIANT)
+
+
 def test_cs4_worked_example():
-    total = sum(term_score(t["tf"], t["df"], t["N"], t["dl"], t["avgdl"],
-                           CS4_K1, CS4_B, CS4_IDF_VARIANT) for t in CS4_BM25_TERMS)
-    assert round(total, 3) == pytest.approx(CS4_EXPECTED, abs=1e-3)
+    total = sum(_cs4(t) for t in CS4_BM25_TERMS)
+    assert round(total, 3) == pytest.approx(CS4_EXPECTED, abs=1e-9)
+
+
+def test_cs4_intermediate_steps():
+    # Slide values: IDF 1.203 / 0.916, per-term contributions 2.274 / 1.885
+    m, l = CS4_BM25_TERMS
+    assert idf(m["N"], m["df"]) == pytest.approx(1.203, abs=1e-3)
+    assert idf(l["N"], l["df"]) == pytest.approx(0.916, abs=1e-3)
+    assert _cs4(m) == pytest.approx(2.274, abs=1e-3)
+    assert _cs4(l) == pytest.approx(1.885, abs=1e-3)
 
 
 # ---- Own sanity tests -------------------------------------------------------------
