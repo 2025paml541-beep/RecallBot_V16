@@ -6,7 +6,7 @@ PCA MZG517 Conversational Generative AI, Mini Project 1. Individual submission.
 |---|---|---|---|---|---|
 | V16 | Corporate IT helpdesk | C. Codes and IDs | 6 turns | 4,096 tokens | 5,000 daily users |
 
-Stack: Python 3.10+, Ollama `qwen3:4b` (chat, all configs), `all-MiniLM-L6-v2` (384-d, mean pooling),
+Stack: Python 3.10+, Ollama `qwen3.5:9b-mlx` (chat, all configs), `all-MiniLM-L6-v2` (384-d, mean pooling),
 NumPy flat index for the KB (FAISS for the 5(b) benchmark only), own BM25 + RRF, SQLite back-end,
 JSON/JSONL memory, `tiktoken` `cl100k_base` for every token count.
 
@@ -16,7 +16,7 @@ JSON/JSONL memory, `tiktoken` `cl100k_base` for every token count.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-ollama pull qwen3:4b
+ollama pull qwen3.5:9b-mlx
 ```
 
 ## Commands
@@ -28,6 +28,11 @@ python src/validate_data.py      # Task 1 data files against the brief's minimum
 RECALLBOT_RUN_ID=r02 python src/index_kb.py        # 3(a) chunk at 128/256, embed, save index/
 RECALLBOT_RUN_ID=r02 python src/eval_hit_rate.py   # 3(b) hit@1/3/5 -> results/hit_rate.csv + summary
 python src/show_cases.py 128:Q05 256:Q21 128:Q07 > results/hybrid_cases.md   # ranked-list evidence
+python src/eval_nlu.py                              # 2(a) NLU accuracy -> results/nlu_accuracy.md
+for c in full trim summary; do python src/run_session.py --config $c --session A --run-id r04; done   # 2(b)/(c)
+python src/plot_tokens.py --run-id r04              # 2(b) plot + totals from calls.jsonl
+python src/judge_probes.py export --run-id r04      # then fill `correct` by hand in results/probe_review_r04.csv
+python src/judge_probes.py finalize --run-id r04    # -> results/probe_results.csv (judged_by=manual)
 ```
 
 Every LLM, embedding and tool call appends one line to `logs/calls.jsonl` via `src/call_logger.py`.
@@ -50,7 +55,8 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] CS4 worked examples in tests: BM25 = 4.160 (slides 36-37), RRF A, B, C, D, then E/F tied at k=60 (slides 45-46)
 - [x] Task 1 data: 42-turn conversation, 30 KB questions (16 with codes = 53%), 21 probes (7 categories + 3 twist C)
 - [x] Embeddings + flat index, hit-rate@k (Task 3a/3b) - run r02 (r01 aborted after one embed line: pooling API error)
-- [ ] NLU, state tracker, dialogue manager, tools, `db/` (Task 2)
+- [x] Task 2 pipeline + Session A x {full, trim, summary}: run r04 (r03 superseded: prompt fix). Evidence: results/task2_analysis.md, docs/architecture.md
+- [ ] **Manual probe judging** for r04 (results/probe_review_r04.csv)
 - [ ] Semantic + episodic memory, reflection, forget (Task 3c-3e)
 - [ ] Surprise probes (released 24/11/2026)
 - [ ] Ablation, error analysis, cost, index sizing, report, video

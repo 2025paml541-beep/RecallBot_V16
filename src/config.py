@@ -12,7 +12,7 @@ CONTEXT_WINDOW = 4096       # token limit the budget must respect
 DAILY_USERS = 5000          # used in Task 5
 
 # ---- Models (one model for every configuration, so comparisons are fair) ----
-CHAT_MODEL = "qwen3:4b"     # served by Ollama
+CHAT_MODEL = "qwen3.5:9b-mlx"  # served by Ollama; qwen3:4b ignored think=False and leaked reasoning into replies
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"  # 384-d, mean pooling
 TOKENIZER = "cl100k_base"   # tiktoken encoding used for every token count
 
