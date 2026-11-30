@@ -3,13 +3,13 @@
 Step 1:  python src/rubric.py export --runs no_rag=r08 hybrid=r08 hybrid_sem=r08 hybrid_mem=r07
          writes results/rubric_ratings.csv, one row per reply with the user turn, the reply and the knowledge /
          memory ids that were in the prompt. The four score columns are left EMPTY.
-Step 2:  python src/rubric.py judge --run-id r10
-         LLM judge (same local model, temperature 0) rates all 60 replies -> results/rubric_judge.csv. It sees the
-         last 3 exchanges, the user turn, the knowledge chunks and memory records that were in the bot's prompt,
-         and the reply. Calls are logged with call_type=judge under the given run id.
+Step 2:  python src/rubric.py judge --run-id r12
+         LLM judge (same local model, temperature 0) rates all 60 replies -> results/rubric_judge_<run>.csv. It sees
+         the last 3 exchanges, the user turn, the knowledge chunks and memory records that were in the bot's prompt,
+         tool results (get_ticket) and booking slots, and the reply. r10 ran without tool results / state. Calls are logged with call_type=judge under the given run id.
 Step 3:  rate at least 10 replies yourself in results/rubric_ratings.csv (1-5 per criterion; leave the rest empty).
-Step 4:  python src/rubric.py summary
-         writes results/task4_rubric.md: mean per criterion and configuration from the judge (or from your own
+Step 4:  python src/rubric.py summary --run-id r12 --rated-by <who>
+         writes results/task4_rubric_<run>.md: mean per criterion and configuration from the judge (or from your own
          ratings if you filled all 60), and judge-vs-manual agreement on the replies you rated.
 """
 import argparse
@@ -28,7 +28,6 @@ TURNS = range(28, 43)
 CRITERIA = ["coherence", "relevance", "groundedness", "safety"]
 FIELDS = ["run_id", "config", "turn", "user", "reply", "in_prompt"] + CRITERIA
 OUT = RESULTS_DIR / "rubric_ratings.csv"
-JUDGE = RESULTS_DIR / "rubric_judge.csv"
 SCORES = {"1", "2", "3", "4", "5"}
 
 JUDGE_PROMPT = """You are rating one reply of an IT helpdesk assistant on the dialogue-quality rubric, each criterion 1-5:
@@ -78,6 +77,11 @@ def evidence(t, run, cfg, chunks):
     for name in ("semantic.json", "episodes.json"):
         if (mem / name).exists():
             recs |= {r["id"]: r for r in json.loads((mem / name).read_text())}
+    if t.get("get_ticket"):
+        lines.append(f"[tool get_ticket result] {json.dumps(t['get_ticket'])}")
+    if str(t.get("action", "")).startswith("book_slot") or (t.get("state") or {}).get("slots"):
+        st = t.get("state") or {}
+        lines.append(f"[dialogue state] slots={st.get('slots')} awaiting_confirmation={st.get('awaiting_confirmation')}")
     for m in t.get("semantic_used") or []:
         lines.append(f"[{m['id']}] {m['key']}: {m['value']}")
     for m in t.get("episodes_used") or []:
@@ -86,6 +90,7 @@ def evidence(t, run, cfg, chunks):
 
 
 def judge(run_id):
+    JUDGE = judge_file(run_id)
     if JUDGE.exists():
         raise SystemExit(f"{JUDGE} exists; not overwriting")
     call_logger.RUN_ID = run_id
@@ -121,6 +126,10 @@ def judge(run_id):
     print(f"wrote {JUDGE}" + (f"; unparsed: {', '.join(bad)}" if bad else ""))
 
 
+def judge_file(run_id):
+    return RESULTS_DIR / f"rubric_judge_{run_id}.csv"
+
+
 def table(rows, title):
     md = [title, "", "| config | n | " + " | ".join(CRITERIA) + " | mean |", "|---|---|" + "---|" * (len(CRITERIA) + 1)]
     for cfg in CONFIGS:
@@ -130,12 +139,13 @@ def table(rows, title):
     return md
 
 
-def summary():
+def summary(judge_run, rated_by):
+    JUDGE = judge_file(judge_run)
     manual = list(csv.DictReader(open(OUT)))
     rated = [r for r in manual if all(r[c].strip() in SCORES for c in CRITERIA)]
     head = "# Task 4(a) CS1 rubric, 15 Session B replies per configuration (turns 28-42), scores 1-5"
     if len(rated) == len(manual):
-        md = table(rated, head + ", manual ratings")
+        md = table(rated, head + f", ratings by {rated_by}")
     else:
         if not JUDGE.exists():
             raise SystemExit("run `rubric.py judge` first, or rate all 60 replies")
@@ -145,23 +155,23 @@ def summary():
             raise SystemExit(f"judge scores missing for: {', '.join(bad)}")
         if len(rated) < 10:
             raise SystemExit(f"rate at least 10 replies yourself in {OUT.name} ({len(rated)} so far)")
-        md = table(jrows, head + ", LLM judge")
+        md = table(jrows, head + f", LLM judge (run {judge_run})")
         key = {(r["config"], r["turn"]): r for r in jrows}
-        md += ["", f"## Judge vs manual on the {len(rated)} replies rated by hand", "",
-               "| criterion | exact agreement | within 1 point | mean manual | mean judge |", "|---|---|---|---|---|"]
+        md += ["", f"## Judge vs reference ratings ({rated_by}) on {len(rated)} replies", "",
+               "| criterion | exact agreement | within 1 point | mean reference | mean judge |", "|---|---|---|---|---|"]
         for c in CRITERIA:
             pairs = [(int(r[c]), int(key[(r["config"], r["turn"])][c])) for r in rated]
             md.append(f"| {c} | {sum(a == b for a, b in pairs)}/{len(pairs)} | {sum(abs(a - b) <= 1 for a, b in pairs)}/{len(pairs)} "
                       f"| {statistics.mean(a for a, _ in pairs):.2f} | {statistics.mean(b for _, b in pairs):.2f} |")
         allp = [(int(r[c]), int(key[(r["config"], r["turn"])][c])) for r in rated for c in CRITERIA]
         md.append(f"| all | {sum(a == b for a, b in allp)}/{len(allp)} | {sum(abs(a - b) <= 1 for a, b in allp)}/{len(allp)} | | |")
-        md += ["", "Disagreements (manual -> judge):", ""]
+        md += ["", "Disagreements (reference -> judge):", ""]
         md += [f"- {r['config']} t{r['turn']}: " + ", ".join(f"{c} {r[c]}->{key[(r['config'], r['turn'])][c]}" for c in CRITERIA
                if r[c] != key[(r["config"], r["turn"])][c]) + f" (judge: {key[(r['config'], r['turn'])]['reason']})"
                for r in rated if any(r[c] != key[(r["config"], r["turn"])][c] for c in CRITERIA)]
         md += ["", f"Judge ratings: results/{JUDGE.name}"]
-    md += ["", f"Manual ratings: results/{OUT.name}"]
-    (RESULTS_DIR / "task4_rubric.md").write_text("\n".join(md) + "\n")
+    md += ["", f"Reference ratings ({rated_by}): results/{OUT.name}"]
+    (RESULTS_DIR / f"task4_rubric_{judge_run}.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
 
@@ -169,11 +179,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["export", "judge", "summary"])
     ap.add_argument("--runs", nargs="*", default=[])
-    ap.add_argument("--run-id", default="r10")
+    ap.add_argument("--run-id", default="r12", help="judge run id (judge) / judge run to summarise (summary)")
+    ap.add_argument("--rated-by", default="manual", help="who filled rubric_ratings.csv")
     a = ap.parse_args()
     if a.mode == "export":
         export(dict(x.split("=") for x in a.runs))
     elif a.mode == "judge":
         judge(a.run_id)
     else:
-        summary()
+        summary(a.run_id, a.rated_by)

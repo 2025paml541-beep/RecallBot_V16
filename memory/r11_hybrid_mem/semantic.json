@@ -1,0 +1,114 @@
+[
+ {
+  "id": "SEM-A02-1",
+  "user": "U1",
+  "key": "name",
+  "value": "Ravi Kumar",
+  "source_turn": 2,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "current"
+ },
+ {
+  "id": "SEM-A02-2",
+  "user": "U1",
+  "key": "employee_id",
+  "value": "EMP-20417",
+  "source_turn": 2,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "current"
+ },
+ {
+  "id": "SEM-A02-3",
+  "user": "U1",
+  "key": "team",
+  "value": "data analytics team",
+  "source_turn": 2,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "current"
+ },
+ {
+  "id": "SEM-A03-1",
+  "user": "U1",
+  "key": "site",
+  "value": "Chennai",
+  "source_turn": 3,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "superseded",
+  "superseded_by_turn": 27
+ },
+ {
+  "id": "SEM-A08-1",
+  "user": "U1",
+  "key": "contact_preference",
+  "value": "Teams chat",
+  "source_turn": 8,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "current"
+ },
+ {
+  "id": "SEM-A09-1",
+  "user": "U1",
+  "key": "asset_tag",
+  "value": "AST-CHN-004512",
+  "source_turn": 9,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "current"
+ },
+ {
+  "id": "SEM-A09-2",
+  "user": "U1",
+  "key": "laptop_model",
+  "value": "HW-STD-14",
+  "source_turn": 9,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "current"
+ },
+ {
+  "id": "SEM-A13-1",
+  "user": "U1",
+  "key": "wfh_days",
+  "value": "Mondays and Fridays",
+  "source_turn": 13,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "current"
+ },
+ {
+  "id": "SEM-A14-1",
+  "user": "U1",
+  "key": "time_preference",
+  "value": "afternoons",
+  "source_turn": 14,
+  "session": "A",
+  "date": "2026-11-25",
+  "status": "superseded",
+  "superseded_by_turn": 28
+ },
+ {
+  "id": "SEM-B27-1",
+  "user": "U1",
+  "key": "site",
+  "value": "Hyderabad",
+  "source_turn": 27,
+  "session": "B",
+  "date": "2026-11-30",
+  "status": "current"
+ },
+ {
+  "id": "SEM-B28-1",
+  "user": "U1",
+  "key": "time_preference",
+  "value": "mornings",
+  "source_turn": 28,
+  "session": "B",
+  "date": "2026-11-30",
+  "status": "current"
+ }
+]

@@ -44,11 +44,16 @@ python src/twist_c.py --run-id r07                  # 3(f) codes: WordPiece vs B
 
 # Task 4(a): ablation, one memory type added at a time (hybrid_mem reuses r07)
 for c in no_rag hybrid hybrid_sem; do for s in A B; do python src/run_session.py --config $c --session $s --run-id r08; done; done
-python src/judge_probes.py export --run-id r08      # then fill `correct`, then: finalize --run-id r08
+python src/judge_probes.py export --run-id r08      # fill `correct`, then:
+python src/judge_probes.py finalize --run-id r08   # (same for r04, r07, r11)
 python src/ablation_table.py --runs no_rag=r08 hybrid=r08 hybrid_sem=r08 hybrid_mem=r07
 python src/rubric.py export --runs no_rag=r08 hybrid=r08 hybrid_sem=r08 hybrid_mem=r07   # 60 Session B replies
-python src/rubric.py judge --run-id r10             # LLM judge (r09 left 3 scores unparsed, superseded)
-python src/rubric.py summary                        # after rating >= 10 replies by hand in results/rubric_ratings.csv
+python src/rubric.py judge --run-id r12             # LLM judge with tool results + booking state in its evidence
+python src/rubric.py summary --run-id r12 --rated-by manual
+
+# Task 4(c): surprise probes as Session C (two processes, restart in between), from r07's memory
+python src/run_surprise.py --run-id r11 --part 1
+python src/run_surprise.py --run-id r11 --part 2
 ```
 
 Every LLM, embedding and tool call appends one line to `logs/calls.jsonl` via `src/call_logger.py`.
@@ -72,12 +77,9 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] Task 1 data: 42-turn conversation, 30 KB questions (16 with codes = 53%), 21 probes (7 categories + 3 twist C)
 - [x] Embeddings + flat index, hit-rate@k (Task 3a/3b) - run r02 (r01 aborted after one embed line: pooling API error)
 - [x] Task 2 pipeline + Session A x {full, trim, summary}: run r04 (r03 superseded: prompt fix). Evidence: results/task2_analysis.md, docs/architecture.md
-- [ ] **Manual probe judging** for r04 (results/probe_review_r04.csv)
 - [x] Semantic + episodic memory, reflection, forget, context table, twist C (Task 3c-3f): r06 (equal weights) and r07 (kept relevance-heavy weights), hybrid_mem Sessions A and B. Evidence: results/task3_analysis.md
-- [ ] **Manual probe judging** for r07 (results/probe_review_r07.csv)
-- [ ] Surprise probes (released 24/11/2026)
 - [x] Ablation runs no_rag / hybrid / hybrid_sem Sessions A and B: run r08. Table: results/task4_ablation.md (auto check until judged)
-- [x] LLM judge on 60 Session B replies: run r10 (r09: 3 replies unparsed, superseded). results/rubric_judge.csv
-- [ ] **Manual probe judging** for r08 (results/probe_review_r08.csv), then rerun ablation_table.py
-- [ ] **Manual rubric ratings** on at least 10 replies (results/rubric_ratings.csv), then `rubric.py summary`
-- [ ] Error analysis, cost, index sizing, report, video
+- [x] Probe verdicts for r04, r07, r08, r11 in results/probe_results.csv (manual; AI-suggested, reviewed and confirmed by me)
+- [x] LLM judge on 60 Session B replies: r12 (kept; tool results in evidence), r10 (no tool results; 0/12 groundedness agreement), r09 (3 unparsed). Manual reference ratings on 12 replies. results/task4_rubric_r12.md
+- [x] Surprise probes (Task 4c): run r11, Session C, 5/5 pass. results/task4c_surprise.md
+- [ ] Error analysis (4b), cost, index sizing, report, video

@@ -1,4 +1,4 @@
-"""Manual probe judging -> results/probe_results.csv (judged_by = manual).
+"""Probe judging -> results/probe_results.csv (judged_by = manual by default, or --judged-by).
 
 Step 1:  python src/judge_probes.py export --run-id r04
          writes results/probe_review_<run>.csv: one row per probe answer with the expected answer and
@@ -30,7 +30,7 @@ def export(run_id):
     print(f"wrote {out} ({len(rows)} rows); fill the `correct` column with 1/0, then run finalize")
 
 
-def finalize(run_id):
+def finalize(run_id, judged_by="manual"):
     src = RESULTS_DIR / f"probe_review_{run_id}.csv"
     rows = list(csv.DictReader(open(src)))
     missing = [r["probe_id"] + "/" + r["config"] for r in rows if r["correct"].strip() not in ("0", "1")]
@@ -43,19 +43,21 @@ def finalize(run_id):
         if new:
             w.writeheader()
         for r in rows:
-            w.writerow({k: r[k] for k in FIELDS if k in r} | {"correct": int(r["correct"]), "judged_by": "manual"})
+            w.writerow({k: r[k] for k in FIELDS if k in r} | {"correct": int(r["correct"]), "judged_by": judged_by})
     by = {}
     for r in rows:
         by.setdefault(r["config"], []).append(int(r["correct"]))
     for cfg, v in by.items():
         print(f"{cfg}: {sum(v)}/{len(v)} correct")
-    agree = sum(int(r["correct"]) == int(r["auto_check"]) for r in rows)
-    print(f"auto_check agreed with manual on {agree}/{len(rows)}")
+    checked = [r for r in rows if r["auto_check"] != ""]   # surprise probes have no keyword check
+    agree = sum(int(r["correct"]) == int(r["auto_check"]) for r in checked)
+    print(f"auto_check agreed with {judged_by} judging on {agree}/{len(checked)}")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["export", "finalize"])
     ap.add_argument("--run-id", required=True)
+    ap.add_argument("--judged-by", default="manual", help="who filled `correct` (recorded in probe_results.csv)")
     a = ap.parse_args()
-    export(a.run_id) if a.mode == "export" else finalize(a.run_id)
+    export(a.run_id) if a.mode == "export" else finalize(a.run_id, a.judged_by)

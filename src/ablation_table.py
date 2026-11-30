@@ -3,7 +3,7 @@
     python src/ablation_table.py --runs no_rag=r08 hybrid=r08 hybrid_sem=r08 hybrid_mem=r07
 
 Per configuration (Sessions A and B together, 42 user turns):
-- accuracy per probe category: manual `correct` from results/probe_results.csv when that run has been judged,
+- accuracy per probe category: judged `correct` from results/probe_results.csv when that run has been judged,
   otherwise the auto keyword check from results/probe_answers/ (the table says which one was used)
 - mean input tokens per turn: input tokens of every LLM call made for a user turn (reply, summary, fact extraction,
   importance), divided by the number of user turns; the end-of-session reflection is counted in the total only
@@ -31,7 +31,8 @@ def probe_rows(run, cfg):
     if manual.exists():
         rows = [r for r in csv.DictReader(open(manual)) if r["run_id"] == run and r["config"] == cfg]
         if rows:
-            return {r["probe_id"]: (r["category"], int(r["correct"])) for r in rows}, "manual"
+            return {r["probe_id"]: (r["category"], int(r["correct"])) for r in rows}, \
+                "/".join(sorted({r["judged_by"] for r in rows}))
     out = {}
     for s in "AB":
         f = RESULTS_DIR / "probe_answers" / f"{run}_{cfg}_{s}.jsonl"

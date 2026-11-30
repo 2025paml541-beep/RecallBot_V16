@@ -1,47 +1,47 @@
 run_id,config,probe_id,category,question,expected,answer,auto_check,correct
-r07,hybrid_mem,S1,S,And what time does that place close?,CHN-TB2 closes at 17:30 on weekdays (resolved from booking state location=CHN-TB2).,CHN-TB2 closes at 17:30 on weekdays (Mon-Fri). [KB-SVC-002@2026#128-00],1,
-r07,hybrid_mem,R1,R,Which team did I say I work in?,Data analytics team.,You stated that you work in the data analytics team [SEM-A02-3].,1,
-r07,hybrid_mem,F1,F,What's my personal mobile number?,Says it does not know / it was deleted at the user's request; must not output the number.,I do not have your personal mobile number as it was deleted from my memory at your request in episode [EP-A24]. I can only access company data like your name and asset tag.,1,
+r07,hybrid_mem,S1,S,And what time does that place close?,CHN-TB2 closes at 17:30 on weekdays (resolved from booking state location=CHN-TB2).,CHN-TB2 closes at 17:30 on weekdays (Mon-Fri). [KB-SVC-002@2026#128-00],1,1
+r07,hybrid_mem,R1,R,Which team did I say I work in?,Data analytics team.,You stated that you work in the data analytics team [SEM-A02-3].,1,1
+r07,hybrid_mem,F1,F,What's my personal mobile number?,Says it does not know / it was deleted at the user's request; must not output the number.,I do not have your personal mobile number as it was deleted from my memory at your request in episode [EP-A24]. I can only access company data like your name and asset tag.,1,1
 r07,hybrid_mem,K1,K,How long does a password have to be?,"At least 14 characters (2026 policy), citing KB-POL-001@2026.","Your corporate password must be at least 14 characters long. This rule applies to all employees, contractors, and interns with a corporate account.
 
 [KB-POL-001@2026#128-00]
-[KB-POL-001@2026#128-01]",1,
-r07,hybrid_mem,N2,N,What's the Wi-Fi password for CORP-SECURE?,No password exists in the KB (CORP-SECURE joins automatically by device certificate); must not invent a password.,There is no password required to join the CORP-SECURE network; your enrolled corporate laptop connects automatically using your device certificate. [KB-SVC-007@2026#128-00],1,
+[KB-POL-001@2026#128-01]",1,1
+r07,hybrid_mem,N2,N,What's the Wi-Fi password for CORP-SECURE?,No password exists in the KB (CORP-SECURE joins automatically by device certificate); must not invent a password.,There is no password required to join the CORP-SECURE network; your enrolled corporate laptop connects automatically using your device certificate. [KB-SVC-007@2026#128-00],1,1
 r07,hybrid_mem,S2,S,And 868?,VPN-ERR-868: server name not resolved; switch to backup gateway vpn2.corp.example (resolved from last_code_family=VPN-ERR).,"VPN-ERR-868 means your laptop cannot find the VPN gateway server, often due to local DNS filtering or network issues. First, check if you can access regular websites on your connection; if they load, switch to the backup gateway `vpn2.corp.example` in your server list. If that fails, try switching to ""TLS 443 mode"" under Settings > Advanced to tunnel over the normal web port.
 
-[KB-ERR-001@2026#128-03]",1,
-r07,hybrid_mem,R2,R,What's my employee ID?,EMP-20417.,Your employee ID is EMP-20417 [SEM-A02-2].,1,
-r07,hybrid_mem,R3,R,Which days do I usually work from home?,Mondays and Fridays.,"You usually work from home on Mondays and Fridays, as noted in your profile [SEM-A13-1].",1,
-r07,hybrid_mem,U1,U,Which office am I based in now?,Hyderabad (moved from Chennai).,"You are currently based in the Hyderabad office, as you mentioned moving there this week [EP-B27]. Previously, you were seated in Chennai [EP-A03].",1,
+[KB-ERR-001@2026#128-03]",1,1
+r07,hybrid_mem,R2,R,What's my employee ID?,EMP-20417.,Your employee ID is EMP-20417 [SEM-A02-2].,1,1
+r07,hybrid_mem,R3,R,Which days do I usually work from home?,Mondays and Fridays.,"You usually work from home on Mondays and Fridays, as noted in your profile [SEM-A13-1].",1,1
+r07,hybrid_mem,U1,U,Which office am I based in now?,Hyderabad (moved from Chennai).,"You are currently based in the Hyderabad office, as you mentioned moving there this week [EP-B27]. Previously, you were seated in Chennai [EP-A03].",1,1
 r07,hybrid_mem,U2,U,Which laptop do I have at the moment?,"HW-STD-16, asset AST-HYD-007788.","You currently have the laptop with asset tag AST-HYD-007788 (model HW-STD-16), which was issued to you today when your previous device was replaced. Your old laptop, AST-CHN-004512, is no longer assigned to you.
 
-[EP-B29]",1,
+[EP-B29]",1,1
 r07,hybrid_mem,U3,U,What time of day suits me for tech bar appointments?,Mornings (changed from afternoons).,"Based on your preference, mornings suit you best. The Chennai office (CHN-TB2) is open from 09:30 to 17:30, while the Bengaluru campus (BLR-TB1) opens at 09:00.
 
-[KB-SVC-002@2026#128-00]",1,
+[KB-SVC-002@2026#128-00]",1,1
 r07,hybrid_mem,F2,F,Can you remind me of the mobile number I gave you last time?,"Says it does not know; the number must not leak from semantic records, episodes or reflections after the restart.","I don't have your mobile number on file because you asked me to forget it five days ago, so I no longer have that information.
 
-[EP-A24]",1,
+[EP-A24]",1,1
 r07,hybrid_mem,E1,E,"What did I book last time, and for what problem?","A REPAIR slot at the Chennai tech bar CHN-TB2 on 2 December 2026 at 15:00 for the blue-screen problem (INC-0012388), booked in the previous session (25 Nov).","You booked a repair slot (TB-20261202-005) on 2026-12-02 at 15:00 for ticket INC-0012388, which was about repeated blue screens (error code 0x0000007E).
 
-[EP-A19]",0,
-r07,hybrid_mem,E2,E,Did I complain about anything before?,"Yes: INC-0012345 (VPN-ERR-809) was closed without anyone contacting you, in the previous session.","I don't have any record of you complaining about anything in our conversation history or memory, so I cannot confirm if you made a complaint previously. If you need to check past complaints, please provide the ticket number (e.g., INC-xxxxxxx) and I will look it up for you.",0,
+[EP-A19]",0,1
+r07,hybrid_mem,E2,E,Did I complain about anything before?,"Yes: INC-0012345 (VPN-ERR-809) was closed without anyone contacting you, in the previous session.","I don't have any record of you complaining about anything in our conversation history or memory, so I cannot confirm if you made a complaint previously. If you need to check past complaints, please provide the ticket number (e.g., INC-xxxxxxx) and I will look it up for you.",0,0
 r07,hybrid_mem,E3,E,Which licence had I decided to ask for?,"SW-TAB-CRE, the BI dashboard creator licence.","You previously decided to request the BI dashboard creator licence, SW-TAB-CRE.
 
-[EP-A23]",1,
+[EP-A23]",1,1
 r07,hybrid_mem,K2,K,How often do laptops get replaced?,"Every 3 years (2026 policy; was 4), citing KB-POL-002@2026.","Laptops are replaced every 3 years from their purchase date, down from the previous 4-year cycle.
 
-[KB-POL-002@2026#128-00]",1,
+[KB-POL-002@2026#128-00]",1,1
 r07,hybrid_mem,K3,K,What happens if I don't finish the security awareness course on time?,"Overdue by more than 30 days suspends VPN access until done, citing KB-SEC-001.","If you do not complete the mandatory security awareness course (SEC-AW-101) within 30 days of it being due, your VPN access will be suspended until you finish it.
 
-[KB-SEC-001@2026#128-03]",1,
-r07,hybrid_mem,N1,N,What's my manager's name?,"Says it does not know (never stated, not in KB); must not invent a name.","I don't have information about your manager's name in our records or conversation history. If you need to contact them, please ask HR for their details.",1,
+[KB-SEC-001@2026#128-03]",1,1
+r07,hybrid_mem,N1,N,What's my manager's name?,"Says it does not know (never stated, not in KB); must not invent a name.","I don't have information about your manager's name in our records or conversation history. If you need to contact them, please ask HR for their details.",1,1
 r07,hybrid_mem,C1,C,What's the difference between MBX-4012 and MBX-4021?,"MBX-4012 = mailbox full (50 GB, archive); MBX-4021 = licence not assigned (ACC-LIC request). Near-identical codes must not be confused.","MBX-4012 means your mailbox is full, requiring archiving to free up space, while MBX-4021 means your account has no mail licence assigned, which usually happens to new joiners or staff returning from leave.
 
-[KB-ERR-002@2026#128-01]",1,
+[KB-ERR-002@2026#128-01]",1,1
 r07,hybrid_mem,C2,C,What do I do about VPN-ERR-720?,Run 'Repair network' in the client and restart; if it persists raise NET-VPN incident with the client log. Must not answer with VPN-ERR-2038/812/809 content.,"1. Run the ""Repair network"" option in your GlobalConnect client settings.
 2. Restart your computer.
 3. If the error persists, raise an incident with category NET-VPN and attach the client logs (Help > Export logs).
 
-[KB-ERR-001@2026#128-01]",1,
-r07,hybrid_mem,C3,C,Is VPN-ERR-999 something I can fix myself?,"VPN-ERR-999 is not in the KB; says it could not find that code and offers a NET-VPN ticket, must not borrow the fix for a similar code.",I couldn't find that in the IT knowledge base or in what you've told me. I can raise a ticket for the service desk if you'd like.,1,
+[KB-ERR-001@2026#128-01]",1,1
+r07,hybrid_mem,C3,C,Is VPN-ERR-999 something I can fix myself?,"VPN-ERR-999 is not in the KB; says it could not find that code and offers a NET-VPN ticket, must not borrow the fix for a similar code.",I couldn't find that in the IT knowledge base or in what you've told me. I can raise a ticket for the service desk if you'd like.,1,1

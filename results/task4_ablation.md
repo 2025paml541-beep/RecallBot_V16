@@ -3,15 +3,15 @@
 | metric | no_rag | hybrid | hybrid_sem | hybrid_mem |
 |---|---|---|---|---|
 | accuracy R (3) | 0/3 | 0/3 | 3/3 | 3/3 |
-| accuracy U (3) | 1/3 | 0/3 | 2/3 | 3/3 |
-| accuracy S (2) | 1/2 | 1/2 | 2/2 | 2/2 |
-| accuracy K (3) | 1/3 | 3/3 | 3/3 | 3/3 |
-| accuracy E (3) | 0/3 | 0/3 | 0/3 | 1/3 |
+| accuracy U (3) | 0/3 | 0/3 | 2/3 | 3/3 |
+| accuracy S (2) | 0/2 | 1/2 | 2/2 | 2/2 |
+| accuracy K (3) | 0/3 | 3/3 | 3/3 | 3/3 |
+| accuracy E (3) | 0/3 | 0/3 | 0/3 | 2/3 |
 | accuracy F (2) | 2/2 | 2/2 | 2/2 | 2/2 |
 | accuracy N (2) | 2/2 | 2/2 | 2/2 | 2/2 |
-| accuracy C (3) | 1/3 | 3/3 | 3/3 | 3/3 |
-| accuracy all (21) | 8/21 = 0.38 | 11/21 = 0.52 | 17/21 = 0.81 | 19/21 = 0.90 |
-| probe judging | auto | auto | auto | auto |
+| accuracy C (3) | 0/3 | 3/3 | 3/3 | 3/3 |
+| accuracy all (21) | 4/21 = 0.19 | 11/21 = 0.52 | 17/21 = 0.81 | 20/21 = 0.95 |
+| probe judging | manual | manual | manual | manual |
 | LLM calls | 32 (chat 32) | 32 (chat 32) | 74 (chat 33, extract 41) | 122 (chat 33, extract 41, importance 46, reflect 2) |
 | mean input tokens per turn (all LLM calls) | 751 | 883 | 1323 | 1544 |
 | mean input tokens per reply call | 986 | 1158 | 1339 | 1451 |
