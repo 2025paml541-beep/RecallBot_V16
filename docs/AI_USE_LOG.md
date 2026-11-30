@@ -12,6 +12,7 @@ Keep adding entries as you go; the declaration needs one *specific* wrong or uns
 | 2026-11-29 | Claude Code | Task 3c-3f: semantic + episodic memory (memory.py), DM/runner changes, memory tests, evaluation scripts | r05 aborted (structured output unsupported); r06 used equal weights, comparison picked relevance-heavy, rerun as r07 |
 | 2026-11-30 | Claude Code | Task 4(a): ablation runs (r08), ablation table script, rubric export, LLM judge (rubric.py judge) | Judge is the same local model as the bot; agreement checked against my own ratings. r09 judge: 3 replies unparsed (JSON cut by max_tokens), parser fixed, rerun as r10 |
 | 2026-12-01 | Claude Code | Suggested the probe verdicts (r04, r07, r08, r11) and the 12 reference rubric ratings; I reviewed every verdict and rating and confirmed them, so they are recorded as manual. Surprise probes adapted and run (r11). Judge given tool results and booking state, rerun as r12 | Verdicts and ratings were AI-drafted, then checked by me |
+| 2026-12-01 | Claude Code | Task 4(b) error analysis draft and the offline fix test for E2 (src/fix_episode_labels.py, runs r13/r14) | Label prefix alone was not enough (EP-B38 complaint won on recency); past-session filter added and rerun as r14 |
 
 ## Candidate "AI was wrong" cases
 - First chunker draft built chunk IDs from doc_id only, so the 2025 and 2026 editions of KB-POL-001/002 produced colliding IDs. Fixed by adding the version to the chunk ID.

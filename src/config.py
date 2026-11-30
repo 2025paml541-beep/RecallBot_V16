@@ -33,5 +33,5 @@ RESULTS_DIR = ROOT / "results"
 SKILLS_DIR = ROOT / "skills"
 
 VALID_CONFIGS = {"full", "trim", "summary", "no_rag", "hybrid", "hybrid_sem", "hybrid_mem"}
-VALID_CALL_TYPES = {"nlu", "chat", "summary", "extract", "importance", "reflect",
+VALID_CALL_TYPES = {"nlu", "chat", "summary", "extract", "importance", "reflect", "label",
                     "embed", "tool", "judge"}
