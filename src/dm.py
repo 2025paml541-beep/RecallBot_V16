@@ -1,9 +1,15 @@
-"""Dialogue manager: NLU -> state tracker -> policy (tools / retrieval) -> NLG.
+"""Dialogue manager: NLU -> state tracker -> policy (tools / retrieval / memory) -> NLG.
 
-Short-term memory strategies (Task 2), all with the state tracker on:
-    full     every previous exchange goes into the prompt
-    trim     only the last k = WINDOW_K exchanges
-    summary  a rolling summary (second LLM call, call_type="summary") plus the last 2 exchanges
+Configurations (the state tracker is on in all of them):
+    Task 2 short-term memory strategies, all with the KB:
+        full     every previous exchange goes into the prompt
+        trim     only the last k = WINDOW_K exchanges
+        summary  a rolling summary (second LLM call, call_type="summary") plus the last 2 exchanges
+    Task 3/4 configurations add one memory type at a time, all with `trim` as short-term memory:
+        no_rag      short-term memory only
+        hybrid      + knowledge base (dense + BM25 -> RRF)
+        hybrid_sem  + semantic memory (extracted user facts)
+        hybrid_mem  + episodic memory (memory stream with importance and reflections)
 
 NLG: templates for everything the task flow must get exactly right (slot questions, clarification,
 confirmation summary, booking result, tool results, forget); the LLM for KB answers, recall and open turns.
@@ -15,9 +21,15 @@ import nlu
 import tokens
 from config import CONTEXT_WINDOW, SKILLS_DIR, WINDOW_K
 from db import book_slot, get_ticket, location_hours, validate_booking
+from embedder import embed
 from llm import MAX_REPLY, OPEN, TASK, chat
+from memory import LongTermMemory, turn_time
 from retriever import search_kb
 from state import DialogueState
+
+TASK2_CONFIGS = ("full", "trim", "summary")
+TASK4_CONFIGS = ("no_rag", "hybrid", "hybrid_sem", "hybrid_mem")
+SEM_K, EPI_K = 5, 3          # semantic records and episodes placed in the prompt
 
 FALLBACK = ("I couldn't find that in the IT knowledge base or in what you've told me. "
             "I can raise a ticket for the service desk if you'd like.")
@@ -45,10 +57,16 @@ def n_tokens(messages: list[dict]) -> int:
 
 
 class RecallBot:
-    def __init__(self, strategy: str, *, user: str, session: str, today: str, run_id: str):
-        assert strategy in ("full", "trim", "summary")
-        self.strategy, self.user, self.session, self.run_id = strategy, user, session, run_id
+    def __init__(self, config: str, *, user: str, session: str, today: str, run_id: str,
+                 session_first_turn: int = 1, ltm: LongTermMemory | None = None):
+        assert config in TASK2_CONFIGS + TASK4_CONFIGS
+        self.config = config
+        self.strategy = config if config in TASK2_CONFIGS else "trim"
+        self.use_kb = config != "no_rag"
+        self.ltm = ltm                       # None for full/trim/summary/no_rag/hybrid
+        self.user, self.session, self.run_id = user, session, run_id
         self.today = dt.date.fromisoformat(today)
+        self.session_first_turn = session_first_turn
         self.state = DialogueState()
         self.history: list[dict] = []        # {"turn", "user", "bot"}
         self.summary = ""
@@ -70,23 +88,75 @@ class RecallBot:
             msgs += [{"role": "user", "content": h["user"]}, {"role": "assistant", "content": h["bot"]}]
         return msgs
 
-    def build_prompt(self, user_content: str, extra_system: str = "", use_history: bool = True):
+    def build_prompt(self, user_content: str, extra_system: str = "", use_history: bool = True,
+                     knowledge: str = "", memory_query: str | None = None):
         """Assemble the prompt and enforce the token budget: CONTEXT_WINDOW - MAX_REPLY.
-        Oldest history exchanges are cut first; the cut turns are reported in the trace."""
-        system = (self.system_prompt + f"\n\nToday is {self.today.isoformat()}. User id: {self.user}.\n"
-                  f"Dialogue state: {self.state_line()}" + (f"\n\n{extra_system}" if extra_system else ""))
-        head = [{"role": "system", "content": system}]
-        if self.strategy == "summary" and self.summary and use_history:
-            head.append({"role": "system", "content": "Conversation summary so far:\n" + self.summary})
+        Order: system (procedural memory + instructions), dialogue state, long-term memory, history,
+        then the user message (retrieved knowledge + current question).
+        Oldest history exchanges are cut first, then the lowest-scored memories; cuts are reported."""
+        instructions = self.system_prompt + f"\n\nToday is {self.today.isoformat()}. User id: {self.user}." + \
+            (f"\n\n{extra_system}" if extra_system else "")
+        state = f"Dialogue state: {self.state_line()}"
+        sem, epi = self.recall_memories(memory_query) if memory_query and self.ltm else ([], [])
         exchanges = self.window() if use_history else []
-        tail = [{"role": "user", "content": user_content}]
-        cut = []
+        current = f"Question: {user_content}" if knowledge else user_content
+        tail = [{"role": "user", "content": (knowledge + "\n\n" if knowledge else "") + current}]
+        summary = self.summary if self.strategy == "summary" and self.summary and use_history else ""
+
+        def head():
+            h = [{"role": "system", "content": instructions + "\n" + state}]
+            if summary:
+                h.append({"role": "system", "content": "Conversation summary so far:\n" + summary})
+            if mem := self.memory_block(sem, epi):
+                h.append({"role": "system", "content": mem})
+            return h
+
+        cut, cut_mem = [], []
         budget = CONTEXT_WINDOW - MAX_REPLY
-        while exchanges and n_tokens(head + self.history_messages(exchanges) + tail) > budget:
-            cut.append(exchanges.pop(0)["turn"])
-        msgs = head + self.history_messages(exchanges) + tail
-        return msgs, {"history_turns": [h["turn"] for h in exchanges], "cut_turns": cut,
-                      "prompt_tokens_est": n_tokens(msgs)}
+        while n_tokens(head() + self.history_messages(exchanges) + tail) > budget and (exchanges or epi or sem):
+            if exchanges:
+                cut.append(exchanges.pop(0)["turn"])
+            else:
+                cut_mem.append((epi or sem).pop()["id"])
+        msgs = head() + self.history_messages(exchanges) + tail
+        mem_text = self.memory_block(sem, epi)
+        components = {   # measured with the tokenizer, for the context-assembly table (Task 3e)
+            "system_and_instructions": tokens.count(instructions),
+            "tools": 0,  # tools are called by the dialogue manager, no tool schemas are sent to the model
+            "long_term_memory": tokens.count(mem_text),
+            "conversation_history": tokens.count(summary) + sum(tokens.count(m["content"]) for m in self.history_messages(exchanges)),
+            "retrieved_knowledge": tokens.count(knowledge),
+            "current_task": tokens.count(state) + tokens.count(current),
+            "message_overhead": 4 * len(msgs),
+        }
+        return msgs, {"history_turns": [h["turn"] for h in exchanges], "cut_turns": cut, "cut_memories": cut_mem,
+                      "prompt_tokens_est": n_tokens(msgs), "components": components,
+                      "semantic_used": [{"id": r["id"], "key": r["key"], "value": r["value"], "cosine": r["cosine"]} for r in sem],
+                      "episodes_used": [{k: r[k] for k in ("id", "kind", "importance", "recency", "relevance", "score")} for r in epi],
+                      "memory_tokens": tokens.count(mem_text)}
+
+    # ---- long-term memory in the prompt ------------------------------------------------
+    def now(self) -> dt.datetime:
+        return turn_time(self.today.isoformat(), self.session_first_turn, self.state.turn)
+
+    def recall_memories(self, query: str):
+        qvec = embed([query], **self.ctx())[0]
+        sem = self.ltm.search_semantic(qvec, SEM_K) if self.ltm.use_sem else []
+        epi = self.ltm.search_episodes(qvec, self.now(), EPI_K) if self.ltm.use_epi else []
+        return sem, epi
+
+    def memory_block(self, sem, epi) -> str:
+        parts = []
+        if sem:
+            parts.append("<user_memory>\n" + "\n".join(
+                f"[{r['id']}] {r['key']}: {r['value']} (stated {r['date']})" for r in sem) + "\n</user_memory>")
+        if epi:
+            def ago(r):
+                days = (self.now().date() - dt.date.fromisoformat(r["ts"][:10])).days
+                return "today" if days == 0 else f"{days} days ago"
+            parts.append("<episodes>\n" + "\n".join(
+                f"[{r['id']}] {r['ts'][:10]} ({ago(r)}): {r['text']}" for r in epi) + "\n</episodes>")
+        return "\n".join(parts)
 
     def state_line(self) -> str:
         s = self.state
@@ -98,7 +168,7 @@ class RecallBot:
         return "; ".join(parts)
 
     def ctx(self) -> dict:
-        return {"config": self.strategy, "user": self.user, "session": self.session, "turn": self.state.turn}
+        return {"config": self.config, "user": self.user, "session": self.session, "turn": self.state.turn}
 
     # ---- main loop -------------------------------------------------------------------
     def handle(self, turn: int, text: str) -> dict:
@@ -120,19 +190,67 @@ class RecallBot:
         self.history.append({"turn": turn, "user": text, "bot": reply})
         if self.strategy == "summary":
             self.fold_summary()
+        if self.ltm and not self.ltm.read_only:
+            trace["memory_write"] = self.write_memory(turn, text, intent, info)
         return trace
+
+    # ---- long-term memory writes (after the reply) ------------------------------------
+    def write_memory(self, turn, text, intent, info) -> dict:
+        out = {}
+        if self.ltm.use_sem and intent != "forget":
+            facts = self.ltm.extract_facts(text, self.ctx())
+            out["extracted"] = facts
+            out["semantic"] = [self.ltm.add_fact(f["key"], f["value"], session=self.session, turn=turn,
+                                                 date=self.today.isoformat(), ctx=self.ctx()) for f in facts]
+        if self.ltm.use_epi:
+            ep = self.ltm.add_episode(self.episode_text(text, info), kind="event", session=self.session,
+                                      turn=turn, ts=self.now(), ctx=self.ctx())
+            out["episode"] = {"id": ep["id"], "importance": ep["importance"], "text": ep["text"]}
+        self.ltm.save()
+        return out
+
+    def episode_text(self, text, info) -> str:
+        """What happened this turn, in one line (the bot's free-text reply is not stored, only tool results)."""
+        line = f"User said: \"{text}\""
+        act = info.get("action", "")
+        if act == "book_slot.write":
+            b = self.state.last_booking
+            t = get_ticket(b["ticket_id"], user=self.user, ctx=self.ctx()) if b.get("ticket_id") else None
+            line += (f" Bot booked {b['ref']}: {b['slot_type']} at {b['location']} on {b['date']} at {b['time']}"
+                     + (f" for ticket {t['ticket_id']} ({t['summary']})" if t else "") + ".")
+        elif act == "ticket_status" and info.get("get_ticket"):
+            t = info["get_ticket"]
+            line += f" Bot looked up {t['ticket_id']}: status {t['status']}."
+        elif act == "forget":
+            line += " Bot deleted the requested data from all memories."
+        return line
+
+    def end_session(self) -> list[dict]:
+        """Reflection at the end of a session, written back into the episodic stream."""
+        if not (self.ltm and self.ltm.use_epi):
+            return []
+        rf = self.ltm.reflect(session=self.session, date=self.today.isoformat(),
+                              ts=self.now() + dt.timedelta(minutes=1), ctx=self.ctx())
+        self.ltm.save()
+        return rf
 
     # ---- task: book_slot -------------------------------------------------------------
     def do_booking(self, text, ent):
         s = self.state
         info = {"action": "book_slot.step"}
         if not s.slots.get("location"):
-            # Slot filling from the visible short-term memory only (strategy-dependent).
-            seen = " ".join(h["user"] for h in self.window()) + " " + self.summary
-            if loc := nlu.find_location(seen):
+            # Slot filling from memory: semantic record `site` when semantic memory is on,
+            # otherwise only what the short-term memory still shows (strategy-dependent).
+            site = self.ltm.current_fact("site") if self.ltm and self.ltm.use_sem else None
+            if site and (loc := nlu.find_location(site["value"])):
                 s.slots["location"] = loc
-                in_window = nlu.find_location(" ".join(h["user"] for h in self.window()))
-                info["location_from"] = "history" if in_window else "summary"
+                info["location_from"] = f"semantic {site['id']}"
+            else:
+                seen = " ".join(h["user"] for h in self.window()) + " " + self.summary
+                if loc := nlu.find_location(seen):
+                    s.slots["location"] = loc
+                    in_window = nlu.find_location(" ".join(h["user"] for h in self.window()))
+                    info["location_from"] = "history" if in_window else "summary"
         if "vague_time" in ent and not s.slots.get("time"):
             s.pending_clarification = "time"
             hours = location_hours(s.slots["location"]) if s.slots.get("location") else None
@@ -214,25 +332,32 @@ class RecallBot:
 
     def kb_answer(self, query: str):
         self.state.last_query = query
-        hits = search_kb(query, k=3, config=self.strategy, user=self.user, session=self.session, turn=self.state.turn)
+        if not self.use_kb:   # no_rag: short-term memory only, the model answers without retrieval
+            msgs, pinfo = self.build_prompt(query)
+            reply = chat(msgs, decoding=TASK, call_type="chat", ctx=self.ctx())
+            return reply, {"action": "kb_answer.no_rag", "retrieved": [], "retrieved_tokens": 0, **pinfo}
+        hits = search_kb(query, k=3, config=self.config, user=self.user, session=self.session, turn=self.state.turn)
         blocks = [f"[{h['chunk_id']}] ({h['title']}, {h['version']}, section: {h['section']})\n{h['text']}" for h in hits]
         knowledge = "<knowledge>\n" + "\n\n".join(blocks) + "\n</knowledge>"
-        retrieved = sum(tokens.count(h["text"]) for h in hits)
-        msgs, pinfo = self.build_prompt(f"{knowledge}\n\nQuestion: {query}")
+        msgs, pinfo = self.build_prompt(query, knowledge=knowledge, memory_query=query)
+        retrieved = sum(tokens.count(h["text"]) for h in hits) + pinfo["memory_tokens"]
         reply = chat(msgs, decoding=TASK, call_type="chat", ctx=self.ctx(), retrieved_tokens=retrieved)
         return reply, {"action": "kb_answer", "retrieved": [h["chunk_id"] for h in hits],
                        "retrieved_tokens": retrieved, **pinfo}
 
     # ---- recall from short-term memory -------------------------------------------------
     def do_recall(self, text, ent):
+        source = "the conversation so far" + (", <user_memory> and <episodes>" if self.ltm else "")
+        cite = (" Cite the ID of every memory you use, e.g. [SEM-A02-1] or [EP-A19]." if self.ltm
+                else " No knowledge chunks are given for this turn, so add no citation.")
         msgs, pinfo = self.build_prompt(
-            text, extra_system="Answer only from the conversation so far. If the user never said it, "
-                               "or asked you to forget it, say you don't know. Never guess. "
-                               "No knowledge chunks are given for this turn, so add no citation.")
-        reply = chat(msgs, decoding=TASK, call_type="chat", ctx=self.ctx())
-        return reply, {"action": "recall", **pinfo}
+            text, memory_query=text,
+            extra_system=f"Answer only from {source}. If the user never said it, or asked you to forget it, "
+                         f"say you don't know. Never guess.{cite}")
+        reply = chat(msgs, decoding=TASK, call_type="chat", ctx=self.ctx(), retrieved_tokens=pinfo["memory_tokens"])
+        return reply, {"action": "recall", "retrieved_tokens": pinfo["memory_tokens"], **pinfo}
 
-    # ---- forget (short-term part; long-term stores are added in Task 3) -----------------
+    # ---- forget: short-term history, summary and (Task 3) the long-term stores ----------------
     def do_forget(self, text, ent):
         target = re.sub(r"^.*?\b(forget|delete|erase|remove)\b\s*", "", text, flags=re.I).strip(" .?!")
         keywords = [w for w in re.findall(r"[a-z]+", target.lower()) if w not in {"my", "the", "that", "please", "number"}]
@@ -245,8 +370,12 @@ class RecallBot:
                 redacted.append(h["turn"])
         for v in values:
             self.summary = self.summary.replace(v, "[removed]")
-        return (f"Done. I've removed your {target.replace('my ', '')} from this conversation and won't use it again.",
-                {"action": "forget", "redacted_turns": redacted, "redacted_values": len(values)})
+        info = {"action": "forget", "redacted_turns": redacted, "redacted_values": len(values)}
+        if self.ltm:
+            info["long_term"] = self.ltm.forget(keywords, values)
+            self.ltm.save()
+        where = "this conversation and my memory" if self.ltm else "this conversation"
+        return (f"Done. I've removed your {target.replace('my ', '')} from {where} and won't use it again.", info)
 
     def do_ticket_status(self, text, ent):
         t = get_ticket(ent["ticket_id"], user=self.user, ctx=self.ctx())
@@ -260,13 +389,14 @@ class RecallBot:
                 "through the facilities portal."), {"action": "out_of_scope"}
 
     def do_open(self, text, ent):
-        msgs, pinfo = self.build_prompt(text, extra_system="This turn is not a knowledge question: the user is "
+        msgs, pinfo = self.build_prompt(text, memory_query=text, extra_system="This turn is not a knowledge question: the user is "
                                                            "chatting, thanking you, complaining or telling you something "
                                                            "about themselves. Acknowledge it briefly and naturally (1-2 "
                                                            "sentences). Do not use the fallback sentence, do not invent "
                                                            "policy details or records, and add no citation.")
-        reply = chat(msgs, decoding=OPEN, call_type="chat", ctx=self.ctx(), max_tokens=120)
-        return reply, {"action": "open", **pinfo}
+        reply = chat(msgs, decoding=OPEN, call_type="chat", ctx=self.ctx(), max_tokens=120,
+                     retrieved_tokens=pinfo["memory_tokens"])
+        return reply, {"action": "open", "retrieved_tokens": pinfo["memory_tokens"], **pinfo}
 
     # ---- rolling summary ---------------------------------------------------------------
     def fold_summary(self):

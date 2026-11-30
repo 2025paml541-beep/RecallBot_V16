@@ -33,6 +33,14 @@ for c in full trim summary; do python src/run_session.py --config $c --session A
 python src/plot_tokens.py --run-id r04              # 2(b) plot + totals from calls.jsonl
 python src/judge_probes.py export --run-id r04      # then fill `correct` by hand in results/probe_review_r04.csv
 python src/judge_probes.py finalize --run-id r04    # -> results/probe_results.csv (judged_by=manual)
+
+# Task 3(c)-(f): Session A and Session B are separate processes; B reads memory/r07_hybrid_mem/ from disk
+python src/run_session.py --config hybrid_mem --session A --run-id r07
+python src/run_session.py --config hybrid_mem --session B --run-id r07
+python src/eval_memory.py --run-id r07              # 3(c)/(d) extraction P/R, supersede, forget scan, reflections
+python src/eval_episodic.py --run-id r07            # 3(d) two weightings on the E probes
+python src/context_table.py --run-id r07 --turn 32  # 3(e) context-assembly table
+python src/twist_c.py --run-id r07                  # 3(f) codes: WordPiece vs BM25, near-code cosine, C probes
 ```
 
 Every LLM, embedding and tool call appends one line to `logs/calls.jsonl` via `src/call_logger.py`.
@@ -57,6 +65,7 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] Embeddings + flat index, hit-rate@k (Task 3a/3b) - run r02 (r01 aborted after one embed line: pooling API error)
 - [x] Task 2 pipeline + Session A x {full, trim, summary}: run r04 (r03 superseded: prompt fix). Evidence: results/task2_analysis.md, docs/architecture.md
 - [ ] **Manual probe judging** for r04 (results/probe_review_r04.csv)
-- [ ] Semantic + episodic memory, reflection, forget (Task 3c-3e)
+- [x] Semantic + episodic memory, reflection, forget, context table, twist C (Task 3c-3f): r06 (equal weights) and r07 (kept relevance-heavy weights), hybrid_mem Sessions A and B. Evidence: results/task3_analysis.md
+- [ ] **Manual probe judging** for r07 (results/probe_review_r07.csv)
 - [ ] Surprise probes (released 24/11/2026)
 - [ ] Ablation, error analysis, cost, index sizing, report, video

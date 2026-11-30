@@ -1,6 +1,6 @@
 # RecallBot V16 architecture (Task 2a)
 
-Labels are the real function and file names in `src/`. Dashed boxes are added in Task 3 (long-term memory).
+Labels are the real function and file names in `src/`. Long-term memory (Task 3) is on in `hybrid_sem` (semantic) and `hybrid_mem` (semantic + episodic).
 
 ```mermaid
 flowchart LR
@@ -27,14 +27,27 @@ flowchart LR
       SP["skills/system_prompt.v1.md"]
       TS["skills/book_slot_steps.v1.md"]
     end
-    LTM["Semantic + episodic memory<br/>(Task 3)"]:::later
+    subgraph LTM["Long-term memory (external, memory/&lt;run&gt;_&lt;config&gt;/)"]
+      SEM[("semantic.json + vectors<br/>extract_facts() / add_fact()<br/>supersede by key")]
+      EPI[("episodes.json + vectors<br/>add_episode() + rate_importance()<br/>score(): recency+importance+relevance")]
+      REF["reflect()<br/>end of session"]
+    end
+    DM -->|after every reply| WM["write_memory()"]
+    WM --> SEM
+    WM --> EPI
+    REF --> EPI
+    FG --> FGL["LongTermMemory.forget()<br/>delete records, vectors, episodes"]
+    FGL --> SEM
+    FGL --> EPI
+    BK -->|location slot| SEM
 
     PROC -->|load_skill()| PB["build_prompt()<br/>token budget 4096 - 300"]
     STM --> PB
     KB --> PB
     RC --> PB
     OP --> PB
-    LTM -.-> PB
+    SEM -->|"search_semantic() top 5"| PB
+    EPI -->|"search_episodes() top 3"| PB
     PB --> LLM["llm.chat()<br/>qwen3.5:9b-mlx via Ollama"]
     BK --> TPL["template NLG"]
     BS --> TPL
@@ -42,7 +55,6 @@ flowchart LR
     LLM --> R([Reply])
     TPL --> R
     LLM & SK & GT & BS --> LOG[["call_logger.log_call()<br/>logs/calls.jsonl"]]
-    classDef later stroke-dasharray: 5 5
 ```
 
 ## NLG split
@@ -51,5 +63,6 @@ flowchart LR
 
 ## Decoding
 - Task turns (KB, recall, summary): temperature 0, top_p 1 (greedy) so answers stay grounded and the three strategies are comparable.
+- Memory calls (extract, importance, reflect): temperature 0, so the stored memory is reproducible.
 - Open turns: temperature 0.7, top_p 0.9 for natural small talk; there is no single right answer.
 - All calls: `num_ctx` 4096 (variant window), reply cap 300 tokens (120 for open turns), seed 7.

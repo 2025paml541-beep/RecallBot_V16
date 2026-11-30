@@ -34,7 +34,7 @@ COMPLAINT = re.compile(r"\b(not happy|unhappy|complain|complaint|frustrat|annoye
 FOLLOWUP = re.compile(r"^\s*(and|what about|how about)\b", re.I)
 INFORM = re.compile(r"\b(i'm|i am|i sit|i work|i prefer|i usually|i can only|i've decided|i have decided|"
                     r"i don't have|my (personal|laptop|mobile|employee|asset|manager)|i've moved|i'm travelling)\b", re.I)
-RECALL = re.compile(r"\b(did i|have i|i said|i told|remind me|my (team|employee id|site|office|laptop|mobile|number)|"
+RECALL = re.compile(r"\b(did i|have i|had i|i said|i told|remind me|my (team|employee id|site|office|laptop|mobile|number)|"
                     r"what's my|what is my|which .* (am i|do i|did i)|last time)\b", re.I)
 QUESTION = re.compile(r"\?\s*$|^\s*(what|how|why|when|who|which|where|can|could|is|are|does|do|should)\b", re.I)
 
@@ -125,6 +125,8 @@ def intent(text: str, ent: dict, state) -> str:
     if state.active_task == "book_slot" and not QUESTION.search(text) and \
             any(k in ent for k in ("date", "time", "vague_time", "location", "ticket_id")):
         return "provide_slot"
+    if RECALL.search(text) and QUESTION.search(text):   # "Did I complain ...?" asks about the past
+        return "recall_question"
     if COMPLAINT.search(text):
         return "complaint"
     if "ticket_id" in ent and STATUS.search(text):
