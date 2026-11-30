@@ -41,6 +41,14 @@ python src/eval_memory.py --run-id r07              # 3(c)/(d) extraction P/R, s
 python src/eval_episodic.py --run-id r07            # 3(d) two weightings on the E probes
 python src/context_table.py --run-id r07 --turn 32  # 3(e) context-assembly table
 python src/twist_c.py --run-id r07                  # 3(f) codes: WordPiece vs BM25, near-code cosine, C probes
+
+# Task 4(a): ablation, one memory type added at a time (hybrid_mem reuses r07)
+for c in no_rag hybrid hybrid_sem; do for s in A B; do python src/run_session.py --config $c --session $s --run-id r08; done; done
+python src/judge_probes.py export --run-id r08      # then fill `correct`, then: finalize --run-id r08
+python src/ablation_table.py --runs no_rag=r08 hybrid=r08 hybrid_sem=r08 hybrid_mem=r07
+python src/rubric.py export --runs no_rag=r08 hybrid=r08 hybrid_sem=r08 hybrid_mem=r07   # 60 Session B replies
+python src/rubric.py judge --run-id r10             # LLM judge (r09 left 3 scores unparsed, superseded)
+python src/rubric.py summary                        # after rating >= 10 replies by hand in results/rubric_ratings.csv
 ```
 
 Every LLM, embedding and tool call appends one line to `logs/calls.jsonl` via `src/call_logger.py`.
@@ -68,4 +76,8 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] Semantic + episodic memory, reflection, forget, context table, twist C (Task 3c-3f): r06 (equal weights) and r07 (kept relevance-heavy weights), hybrid_mem Sessions A and B. Evidence: results/task3_analysis.md
 - [ ] **Manual probe judging** for r07 (results/probe_review_r07.csv)
 - [ ] Surprise probes (released 24/11/2026)
-- [ ] Ablation, error analysis, cost, index sizing, report, video
+- [x] Ablation runs no_rag / hybrid / hybrid_sem Sessions A and B: run r08. Table: results/task4_ablation.md (auto check until judged)
+- [x] LLM judge on 60 Session B replies: run r10 (r09: 3 replies unparsed, superseded). results/rubric_judge.csv
+- [ ] **Manual probe judging** for r08 (results/probe_review_r08.csv), then rerun ablation_table.py
+- [ ] **Manual rubric ratings** on at least 10 replies (results/rubric_ratings.csv), then `rubric.py summary`
+- [ ] Error analysis, cost, index sizing, report, video
