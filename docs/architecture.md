@@ -41,7 +41,7 @@ flowchart LR
     FGL --> EPI
     BK -->|location slot| SEM
 
-    PROC -->|load_skill()| PB["build_prompt()<br/>token budget 4096 - 300"]
+    PROC -->|"load_skill()"| PB["build_prompt()<br/>token budget 4096 - 300"]
     STM --> PB
     KB --> PB
     RC --> PB
