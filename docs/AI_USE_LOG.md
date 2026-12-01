@@ -15,6 +15,7 @@ Keep adding entries as you go; the declaration needs one *specific* wrong or uns
 | 2026-12-01 | Claude Code | Task 4(b) error analysis draft and the offline fix test for E2 (src/fix_episode_labels.py, runs r13/r14) | Label prefix alone was not enough (EP-B38 complaint won on recency); past-session filter added and rerun as r14 |
 | 2026-12-01 | Claude Code | Task 5: cost script (GPT-4o row), index sizing and faiss flat vs HNSW benchmark, write-up | First benchmark (r15) said recall on random padding was an upper bound; corrected and rerun as r16 |
 | 2026-12-01 | Claude Code | Task 6: drafted the AI-use declaration and the video shot list (docs/ai_use_declaration.md, docs/video_plan.md) | The video is recorded and narrated by me |
+| 2026-12-01 | Claude Code | Task 4(b) fix made live as an opt-in flag (`run_session.py --episode-labels`, src/memory.py): the r14 episode labels and filters, used for the r18 demo run; checked first with a rehearsal in a scratch copy of the repo (not logged) | Runs before r18 are unchanged and reproduce without the flag |
 
 ## Candidate "AI was wrong" cases
 - First chunker draft built chunk IDs from doc_id only, so the 2025 and 2026 editions of KB-POL-001/002 produced colliding IDs. Fixed by adding the version to the chunk ID.

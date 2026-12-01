@@ -164,7 +164,7 @@ with vectors of "key: value").
 - **Stream:** every user turn is written by `dm.write_memory()` as one time-stamped line, with tool results
   appended. Example: EP-A19 "Bot booked TB-20261202-005: REPAIR at CHN-TB2 ...". The LLM rates importance 1-10
   (`call_type=importance`).
-- **Score** (`memory.score`, `src/memory.py:183`) = w_rec·recency + w_imp·importance + w_rel·relevance.
+- **Score** (`memory.score`, `src/memory.py:210`) = w_rec·recency + w_imp·importance + w_rel·relevance.
   - **recency** = 0.995^hours since the episode;
   - **relevance** = cosine;
   - each term is min-max normalised over the user's stream.

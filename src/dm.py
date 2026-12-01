@@ -142,7 +142,8 @@ class RecallBot:
     def recall_memories(self, query: str):
         qvec = embed([query], **self.ctx())[0]
         sem = self.ltm.search_semantic(qvec, SEM_K) if self.ltm.use_sem else []
-        epi = self.ltm.search_episodes(qvec, self.now(), EPI_K) if self.ltm.use_epi else []
+        epi = self.ltm.search_episodes(qvec, self.now(), EPI_K, query=query, session=self.session) \
+            if self.ltm.use_epi else []
         return sem, epi
 
     def memory_block(self, sem, epi) -> str:

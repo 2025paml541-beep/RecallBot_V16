@@ -20,6 +20,12 @@ Episodic memory (like the Generative Agents memory stream in CS5)
                      over the candidates; recency = DECAY ** hours since the episode.
     reflect()        end of a session: LLM call (call_type=reflect) writes insights back into the stream.
     forget()         deletes episodes and reflections that mention the forgotten fact.
+
+Task 4(b) fix, opt-in (`labels=True`, `run_session.py --episode-labels`, first used in r18; tested offline in r14
+by src/fix_episode_labels.py). At write time the LLM names each episode's type (call_type=label) and the
+embedded text starts with it ("Complaint: User said ..."). At read time, episodes labelled `question` are not
+candidates (they only echo the query), and when the query refers to the past ("before", "last time", ...),
+episodes of the current session are not candidates either. Runs before r18 used neither.
 """
 import datetime as dt
 import json
@@ -74,6 +80,16 @@ brackets, for example: The user's laptop is under repair. [EP-A19]
 Do not include phone numbers or anything the user asked to forget."""
 
 
+EPISODE_TYPES = ["complaint", "booking", "decision", "fact", "question", "request", "forget", "smalltalk"]
+LABEL_PROMPT = """Classify this memory from an IT helpdesk conversation into exactly one type:
+complaint (the user is unhappy about the service), booking (an appointment was made or changed), decision (the user
+decided to do something), fact (the user told us something about themselves), question (the user asked a question),
+request (the user asked the bot to do something), forget (data was deleted), smalltalk (greeting, thanks).
+Memory: {text}
+Answer with the type only."""
+PAST_CUE = re.compile(r"\b(before|last time|previous(ly)?|earlier)\b", re.I)
+
+
 def turn_time(date: str, session_first_turn: int, turn: int) -> dt.datetime:
     d = dt.datetime.fromisoformat(date).replace(hour=SESSION_START_HOUR)
     return d + dt.timedelta(minutes=MIN_PER_TURN * (turn - session_first_turn))
@@ -105,7 +121,7 @@ class VecStore:
 
 class LongTermMemory:
     def __init__(self, run_id: str, config: str, *, user: str, semantic: bool, episodic: bool,
-                 fresh: bool = False, weighting: str = "relevance_heavy"):
+                 fresh: bool = False, weighting: str = "relevance_heavy", labels: bool = False):
         self.folder = MEMORY_DIR / f"{run_id}_{config}"
         if fresh and self.folder.exists():
             shutil.rmtree(self.folder)
@@ -116,6 +132,8 @@ class LongTermMemory:
         self.sem = VecStore(self.folder, "semantic")
         self.epi = VecStore(self.folder, "episodes")
         self.read_only = False     # probe copies never write to disk
+        # 4(b) fix: on when asked, or when the stream on disk was written with labels (Session B of such a run)
+        self.labels = labels or any("label" in r for r in self.epi.records)
 
     def save(self):
         if not self.read_only:
@@ -172,12 +190,21 @@ class LongTermMemory:
         m = re.search(r"\d+", raw)
         return max(1, min(10, int(m.group(0)))) if m else 1
 
+    def label_episode(self, text: str, ctx: dict) -> str:
+        raw = chat([{"role": "user", "content": LABEL_PROMPT.format(text=text)}], decoding=TASK,
+                   call_type="label", ctx=ctx, max_tokens=5).lower()
+        return next((t for t in EPISODE_TYPES if t in raw), "fact")
+
     def add_episode(self, text: str, *, kind: str, session: str, turn: int, ts: dt.datetime, ctx: dict,
                     sources=None, ep_id=None) -> dict:
         imp = self.rate_importance(text, ctx)
         rec = {"id": ep_id or f"EP-{session}{turn:02d}", "user": self.user, "kind": kind, "text": text,
                "session": session, "turn": turn, "ts": ts.isoformat(), "importance": imp, "sources": sources or []}
-        self.epi.add(rec, embed([text], **ctx)[0])
+        embedded = text
+        if self.labels:
+            rec["label"] = "reflection" if kind == "reflection" else self.label_episode(text, ctx)
+            embedded = f"{rec['label'].capitalize()}: {text}"
+        self.epi.add(rec, embed([embedded], **ctx)[0])
         return rec
 
     def score(self, qvec, now: dt.datetime, weighting: str | None = None) -> list[dict]:
@@ -200,8 +227,13 @@ class LongTermMemory:
                 for r, a, c, s in zip(recs, recency, relevance, total)]
         return sorted(rows, key=lambda r: (-r["score"], r["id"]))
 
-    def search_episodes(self, qvec, now, k=3) -> list[dict]:
-        return self.score(qvec, now)[:k]
+    def search_episodes(self, qvec, now, k=3, query: str = "", session: str | None = None) -> list[dict]:
+        ranked = self.score(qvec, now)
+        if self.labels:
+            past = bool(PAST_CUE.search(query))
+            ranked = [r for r in ranked if r.get("label") != "question"
+                      and not (past and session and r["session"] == session)]
+        return ranked[:k]
 
     def reflect(self, *, session: str, date: str, ts: dt.datetime, ctx: dict, top_n=10) -> list[dict]:
         eps = [r for r in self.epi.records if r["user"] == self.user and r["session"] == session and r["kind"] == "event"]

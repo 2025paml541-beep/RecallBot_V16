@@ -40,6 +40,9 @@ def main():
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--user", default="U1")
     ap.add_argument("--weighting", default="relevance_heavy", choices=list(WEIGHTINGS))
+    ap.add_argument("--episode-labels", action="store_true",
+                    help="4(b) fix: label episodes at write, drop question episodes and current-session "
+                         "episodes for past-tense recall (r18 onwards; Session B picks it up from disk)")
     args = ap.parse_args()
     if args.session == "B" and args.config in TASK2_CONFIGS:
         raise SystemExit("Task 2 strategies run Session A only")
@@ -62,7 +65,7 @@ def main():
             raise SystemExit(f"{folder} not found: run Session A first")
         ltm = LongTermMemory(args.run_id, args.config, user=args.user, semantic=True,
                              episodic=args.config == "hybrid_mem", fresh=args.session == "A",
-                             weighting=args.weighting)
+                             weighting=args.weighting, labels=args.episode_labels)
         print(f"[{tag}] long-term memory from disk: {len(ltm.sem.records)} semantic records, "
               f"{len(ltm.epi.records)} episodes ({folder.relative_to(ROOT)})")
     bot = RecallBot(args.config, user=args.user, session=args.session,

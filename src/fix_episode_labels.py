@@ -25,15 +25,8 @@ import call_logger
 from config import RESULTS_DIR, ROOT
 from embedder import embed
 from llm import TASK, chat
-from memory import LongTermMemory, turn_time
+from memory import EPISODE_TYPES as TYPES, LABEL_PROMPT, LongTermMemory, turn_time
 
-TYPES = ["complaint", "booking", "decision", "fact", "question", "request", "forget", "smalltalk"]
-LABEL_PROMPT = """Classify this memory from an IT helpdesk conversation into exactly one type:
-complaint (the user is unhappy about the service), booking (an appointment was made or changed), decision (the user
-decided to do something), fact (the user told us something about themselves), question (the user asked a question),
-request (the user asked the bot to do something), forget (data was deleted), smalltalk (greeting, thanks).
-Memory: {text}
-Answer with the type only."""
 GOLD = {"E1": "EP-A19", "E2": "EP-A22", "E3": "EP-A23", "t41": "EP-A22"}
 
 

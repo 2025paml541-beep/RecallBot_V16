@@ -37,9 +37,11 @@ python src/judge_probes.py finalize --run-id r04    # -> results/probe_results.c
 # Task 3(c)-(f): Session A and Session B are separate processes; B reads memory/r07_hybrid_mem/ from disk
 python src/run_session.py --config hybrid_mem --session A --run-id r07
 python src/run_session.py --config hybrid_mem --session B --run-id r07
-# Task 6(a) video demo run (same commands, new run id; demo only, probes not judged)
+# Task 6(a) demo runs (demo only, probes not judged): r17 as above; r18 with the 4(b) episode-label fix switched on
 python src/run_session.py --config hybrid_mem --session A --run-id r17
 python src/run_session.py --config hybrid_mem --session B --run-id r17
+python src/run_session.py --config hybrid_mem --session A --run-id r18 --episode-labels
+python src/run_session.py --config hybrid_mem --session B --run-id r18 --episode-labels
 python src/eval_memory.py --run-id r07              # 3(c)/(d) extraction P/R, supersede, forget scan, reflections
 python src/eval_episodic.py --run-id r07            # 3(d) two weightings on the E probes
 python src/context_table.py --run-id r07 --turn 32  # 3(e) context-assembly table
