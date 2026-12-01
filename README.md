@@ -57,6 +57,10 @@ python src/run_surprise.py --run-id r11 --part 2
 
 # Task 4(b): offline test of the fix for E2 (episode type labels + retrieval filters) on r07's memory
 python src/fix_episode_labels.py --run-id r14 --memory-run r07
+
+# Task 5: cost at 5,000 daily users (GPT-4o row, CS3) and index sizing + flat vs HNSW benchmark (faiss)
+python src/cost_estimate.py --runs trim=r04 hybrid_mem=r07
+python src/index_sizing.py --run-id r16 --memory-run r07
 ```
 
 Every LLM, embedding and tool call appends one line to `logs/calls.jsonl` via `src/call_logger.py`.
@@ -86,4 +90,5 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] LLM judge on 60 Session B replies: r12 (kept; tool results in evidence), r10 (no tool results; 0/12 groundedness agreement), r09 (3 unparsed). Manual reference ratings on 12 replies. results/task4_rubric_r12.md
 - [x] Surprise probes (Task 4c): run r11, Session C, 5/5 pass. results/task4c_surprise.md
 - [x] Error analysis (4b): E2 (r07), E3 and E1 (r06), results/task4b_errors.md; E2 fix tested offline as r14 (r13: same test before the past-session variant was added)
-- [ ] Cost, index sizing, report, video
+- [x] Cost and index sizing (Task 5): results/task5_analysis.md; benchmark run r16 (r15 superseded: caveat and size units)
+- [ ] Report, video, zip
