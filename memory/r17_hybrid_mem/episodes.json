@@ -1,0 +1,510 @@
+[
+ {
+  "id": "EP-A01",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Hi! Good morning.\"",
+  "session": "A",
+  "turn": 1,
+  "ts": "2026-11-25T10:00:00",
+  "importance": 1,
+  "sources": []
+ },
+ {
+  "id": "EP-A02",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I'm Ravi Kumar, employee ID EMP-20417, and I work in the data analytics team.\"",
+  "session": "A",
+  "turn": 2,
+  "ts": "2026-11-25T10:02:00",
+  "importance": 5,
+  "sources": []
+ },
+ {
+  "id": "EP-A03",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I sit in the Chennai office.\"",
+  "session": "A",
+  "turn": 3,
+  "ts": "2026-11-25T10:04:00",
+  "importance": 2,
+  "sources": []
+ },
+ {
+  "id": "EP-A04",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"What's the minimum password length now?\"",
+  "session": "A",
+  "turn": 4,
+  "ts": "2026-11-25T10:06:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-A05",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I don't have a company phone, only my personal one.\"",
+  "session": "A",
+  "turn": 5,
+  "ts": "2026-11-25T10:08:00",
+  "importance": 3,
+  "sources": []
+ },
+ {
+  "id": "EP-A06",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"So which MFA option should I use?\"",
+  "session": "A",
+  "turn": 6,
+  "ts": "2026-11-25T10:10:00",
+  "importance": 8,
+  "sources": []
+ },
+ {
+  "id": "EP-A08",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Actually, I prefer Teams chat over phone calls.\"",
+  "session": "A",
+  "turn": 8,
+  "ts": "2026-11-25T10:14:00",
+  "importance": 2,
+  "sources": []
+ },
+ {
+  "id": "EP-A09",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"My laptop asset tag is AST-CHN-004512, it's an HW-STD-14.\"",
+  "session": "A",
+  "turn": 9,
+  "ts": "2026-11-25T10:16:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-A10",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"When is it due for a refresh?\"",
+  "session": "A",
+  "turn": 10,
+  "ts": "2026-11-25T10:18:00",
+  "importance": 6,
+  "sources": []
+ },
+ {
+  "id": "EP-A11",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"haha ok, thanks\"",
+  "session": "A",
+  "turn": 11,
+  "ts": "2026-11-25T10:20:00",
+  "importance": 1,
+  "sources": []
+ },
+ {
+  "id": "EP-A12",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"What does VPN-ERR-809 mean? I get it at home sometimes.\"",
+  "session": "A",
+  "turn": 12,
+  "ts": "2026-11-25T10:22:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-A13",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I usually work from home on Mondays and Fridays.\"",
+  "session": "A",
+  "turn": 13,
+  "ts": "2026-11-25T10:24:00",
+  "importance": 3,
+  "sources": []
+ },
+ {
+  "id": "EP-A14",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"And I can only come into the office in the afternoons.\"",
+  "session": "A",
+  "turn": 14,
+  "ts": "2026-11-25T10:26:00",
+  "importance": 3,
+  "sources": []
+ },
+ {
+  "id": "EP-A15",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"My laptop keeps blue-screening with 0x0000007E. Can I book a repair at the tech bar?\"",
+  "session": "A",
+  "turn": 15,
+  "ts": "2026-11-25T10:28:00",
+  "importance": 9,
+  "sources": []
+ },
+ {
+  "id": "EP-A16",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"2 December, please.\"",
+  "session": "A",
+  "turn": 16,
+  "ts": "2026-11-25T10:30:00",
+  "importance": 5,
+  "sources": []
+ },
+ {
+  "id": "EP-A17",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Sometime after lunch.\"",
+  "session": "A",
+  "turn": 17,
+  "ts": "2026-11-25T10:32:00",
+  "importance": 2,
+  "sources": []
+ },
+ {
+  "id": "EP-A18",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"3 pm. The ticket is INC-0012388.\"",
+  "session": "A",
+  "turn": 18,
+  "ts": "2026-11-25T10:34:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-A19",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Yes, book it.\" Bot booked TB-20261202-007: REPAIR at CHN-TB2 on 2026-12-02 at 15:00 for ticket INC-0012388 (Repeated blue screen 0x0000007E).",
+  "session": "A",
+  "turn": 19,
+  "ts": "2026-11-25T10:36:00",
+  "importance": 10,
+  "sources": []
+ },
+ {
+  "id": "EP-A20",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"And for Saturday instead?\"",
+  "session": "A",
+  "turn": 20,
+  "ts": "2026-11-25T10:38:00",
+  "importance": 3,
+  "sources": []
+ },
+ {
+  "id": "EP-A21",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Fine, keep the Wednesday one then.\"",
+  "session": "A",
+  "turn": 21,
+  "ts": "2026-11-25T10:40:00",
+  "importance": 8,
+  "sources": []
+ },
+ {
+  "id": "EP-A22",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"By the way, INC-0012345 for that VPN-ERR-809 problem was closed without anyone contacting me. I'm not happy about it.\"",
+  "session": "A",
+  "turn": 22,
+  "ts": "2026-11-25T10:42:00",
+  "importance": 9,
+  "sources": []
+ },
+ {
+  "id": "EP-A23",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I've decided to request the BI dashboard creator licence, SW-TAB-CRE.\"",
+  "session": "A",
+  "turn": 23,
+  "ts": "2026-11-25T10:44:00",
+  "importance": 8,
+  "sources": []
+ },
+ {
+  "id": "EP-A24",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Please forget my personal mobile number.\" Bot deleted the requested data from all memories.",
+  "session": "A",
+  "turn": 24,
+  "ts": "2026-11-25T10:46:00",
+  "importance": 10,
+  "sources": []
+ },
+ {
+  "id": "EP-A25",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Thanks, that's all for today!\"",
+  "session": "A",
+  "turn": 25,
+  "ts": "2026-11-25T10:48:00",
+  "importance": 1,
+  "sources": []
+ },
+ {
+  "id": "RF-A1",
+  "user": "U1",
+  "kind": "reflection",
+  "text": "Reflection after session A (2026-11-25): The employee has a critical hardware failure requiring urgent repair due to repeated blue-screen errors (0x0000007E). [EP-A15, EP-A19]",
+  "session": "A",
+  "turn": 25,
+  "ts": "2026-11-25T10:49:00",
+  "importance": 10,
+  "sources": [
+   "EP-A15",
+   "EP-A19"
+  ]
+ },
+ {
+  "id": "RF-A2",
+  "user": "U1",
+  "kind": "reflection",
+  "text": "Reflection after session A (2026-11-25): The employee is dissatisfied with previous support interactions regarding VPN error 809 because their ticket was closed without resolution. [EP-A12, EP-A22]",
+  "session": "A",
+  "turn": 25,
+  "ts": "2026-11-25T10:49:00",
+  "importance": 9,
+  "sources": [
+   "EP-A12",
+   "EP-A22"
+  ]
+ },
+ {
+  "id": "EP-B26",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Hi again.\"",
+  "session": "B",
+  "turn": 26,
+  "ts": "2026-11-30T10:00:00",
+  "importance": 1,
+  "sources": []
+ },
+ {
+  "id": "EP-B27",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I've moved to the Hyderabad office this week.\"",
+  "session": "B",
+  "turn": 27,
+  "ts": "2026-11-30T10:02:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-B28",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Also, mornings suit me better now.\"",
+  "session": "B",
+  "turn": 28,
+  "ts": "2026-11-30T10:04:00",
+  "importance": 3,
+  "sources": []
+ },
+ {
+  "id": "EP-B29",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"My laptop got replaced; the new one is AST-HYD-007788, an HW-STD-16.\"",
+  "session": "B",
+  "turn": 29,
+  "ts": "2026-11-30T10:06:00",
+  "importance": 9,
+  "sources": []
+ },
+ {
+  "id": "EP-B30",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"How many days do I have to return the old one?\"",
+  "session": "B",
+  "turn": 30,
+  "ts": "2026-11-30T10:08:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-B31",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I'm travelling to Singapore for three weeks in December.\"",
+  "session": "B",
+  "turn": 31,
+  "ts": "2026-11-30T10:10:00",
+  "importance": 4,
+  "sources": []
+ },
+ {
+  "id": "EP-B32",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"What do I need to sort out with IT before that trip?\"",
+  "session": "B",
+  "turn": 32,
+  "ts": "2026-11-30T10:12:00",
+  "importance": 8,
+  "sources": []
+ },
+ {
+  "id": "EP-B33",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"What does VPN-ERR-812 mean?\"",
+  "session": "B",
+  "turn": 33,
+  "ts": "2026-11-30T10:14:00",
+  "importance": 9,
+  "sources": []
+ },
+ {
+  "id": "EP-B34",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"And 2038?\"",
+  "session": "B",
+  "turn": 34,
+  "ts": "2026-11-30T10:16:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-B35",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"ok cool\"",
+  "session": "B",
+  "turn": 35,
+  "ts": "2026-11-30T10:18:00",
+  "importance": 1,
+  "sources": []
+ },
+ {
+  "id": "EP-B36",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Who approves SW-JB-IDEA?\"",
+  "session": "B",
+  "turn": 36,
+  "ts": "2026-11-30T10:20:00",
+  "importance": 8,
+  "sources": []
+ },
+ {
+  "id": "EP-B37",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Can you check the status of INC-0012388?\" Bot looked up INC-0012388: status In progress.",
+  "session": "B",
+  "turn": 37,
+  "ts": "2026-11-30T10:22:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-B38",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"The coffee machine on my floor is broken again, lol.\"",
+  "session": "B",
+  "turn": 38,
+  "ts": "2026-11-30T10:24:00",
+  "importance": 3,
+  "sources": []
+ },
+ {
+  "id": "EP-B39",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"I trashed a document about two months ago. Can I still get it back on my own?\"",
+  "session": "B",
+  "turn": 39,
+  "ts": "2026-11-30T10:26:00",
+  "importance": 8,
+  "sources": []
+ },
+ {
+  "id": "EP-B40",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"What's the first response time for a P2 ticket?\"",
+  "session": "B",
+  "turn": 40,
+  "ts": "2026-11-30T10:28:00",
+  "importance": 7,
+  "sources": []
+ },
+ {
+  "id": "EP-B41",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Is there any update on the complaint I made last time?\"",
+  "session": "B",
+  "turn": 41,
+  "ts": "2026-11-30T10:30:00",
+  "importance": 9,
+  "sources": []
+ },
+ {
+  "id": "EP-B42",
+  "user": "U1",
+  "kind": "event",
+  "text": "User said: \"Thanks, bye!\"",
+  "session": "B",
+  "turn": 42,
+  "ts": "2026-11-30T10:32:00",
+  "importance": 1,
+  "sources": []
+ },
+ {
+  "id": "RF-B1",
+  "user": "U1",
+  "kind": "reflection",
+  "text": "Reflection after session B (2026-11-30): The employee has transitioned to the Hyderabad office and received a new standard laptop (AST-HYD-007788), requiring immediate coordination for the return of their previous device. [EP-B27, EP-B29, EP-B30]",
+  "session": "B",
+  "turn": 42,
+  "ts": "2026-11-30T10:33:00",
+  "importance": 8,
+  "sources": [
+   "EP-B27",
+   "EP-B29",
+   "EP-B30"
+  ]
+ },
+ {
+  "id": "RF-B2",
+  "user": "U1",
+  "kind": "reflection",
+  "text": "Reflection after session B (2026-11-30): The user is experiencing specific connectivity issues indicated by error codes VPN-ERR-812 and 2038 that require technical investigation. [EP-B33, EP-B34]",
+  "session": "B",
+  "turn": 42,
+  "ts": "2026-11-30T10:33:00",
+  "importance": 9,
+  "sources": [
+   "EP-B33",
+   "EP-B34"
+  ]
+ }
+]

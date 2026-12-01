@@ -37,6 +37,9 @@ python src/judge_probes.py finalize --run-id r04    # -> results/probe_results.c
 # Task 3(c)-(f): Session A and Session B are separate processes; B reads memory/r07_hybrid_mem/ from disk
 python src/run_session.py --config hybrid_mem --session A --run-id r07
 python src/run_session.py --config hybrid_mem --session B --run-id r07
+# Task 6(a) video demo run (same commands, new run id; demo only, probes not judged)
+python src/run_session.py --config hybrid_mem --session A --run-id r17
+python src/run_session.py --config hybrid_mem --session B --run-id r17
 python src/eval_memory.py --run-id r07              # 3(c)/(d) extraction P/R, supersede, forget scan, reflections
 python src/eval_episodic.py --run-id r07            # 3(d) two weightings on the E probes
 python src/context_table.py --run-id r07 --turn 32  # 3(e) context-assembly table
@@ -91,4 +94,7 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] Surprise probes (Task 4c): run r11, Session C, 5/5 pass. results/task4c_surprise.md
 - [x] Error analysis (4b): E2 (r07), E3 and E1 (r06), results/task4b_errors.md; E2 fix tested offline as r14 (r13: same test before the past-session variant was added)
 - [x] Cost and index sizing (Task 5): results/task5_analysis.md; benchmark run r16 (r15 superseded: caveat and size units)
-- [ ] Report, video, zip
+- [x] AI-use declaration (Task 6b): docs/ai_use_declaration.md (goes into the report as Appendix A)
+- [x] Video demo run r17 (hybrid_mem Sessions A and B, two processes; demo only, probes not judged)
+- [ ] Video (Task 6a): plan in docs/video_plan.md; link goes in video_link.txt
+- [ ] Report, zip
