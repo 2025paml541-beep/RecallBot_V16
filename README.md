@@ -99,6 +99,6 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] AI-use declaration (Task 6b): docs/ai_use_declaration.md (goes into the report as Appendix A)
 - [x] Video demo runs r17 (no fix; E2 fails) and r18 (4(b) fix on with `--episode-labels`; E2 passes, t41 reply still hedges), hybrid_mem Sessions A and B, two processes; demo only, probes not judged
 - [x] Video (Task 6a): docs/video/ (narration script, captions, build scripts), plan in docs/video_plan.md; rendered from the repo with my recorded narration, see docs/AI_USE_LOG.md
-- [ ] video_link.txt: link to the uploaded video
+- [x] video_link.txt: link to the uploaded video (Google Drive, anyone with the link)
 - [x] Report: report.pdf (built from docs/report.md)
-- [ ] Zip
+- [x] Zip: 2025paml541_V16_MP1.zip, built with `git archive` from the committed files
