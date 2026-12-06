@@ -97,6 +97,8 @@ db/  index/  memory/  logs/  results/  results/plots/
 - [x] Error analysis (4b): E2 (r07), E3 and E1 (r06), results/task4b_errors.md; E2 fix tested offline as r14 (r13: same test before the past-session variant was added)
 - [x] Cost and index sizing (Task 5): results/task5_analysis.md; benchmark run r16 (r15 superseded: caveat and size units)
 - [x] AI-use declaration (Task 6b): docs/ai_use_declaration.md (goes into the report as Appendix A)
-- [x] Video demo run r17 (hybrid_mem Sessions A and B, two processes; demo only, probes not judged)
-- [ ] Video (Task 6a): plan in docs/video_plan.md; link goes in video_link.txt
-- [ ] Report, zip
+- [x] Video demo runs r17 (no fix; E2 fails) and r18 (4(b) fix on with `--episode-labels`; E2 passes, t41 reply still hedges), hybrid_mem Sessions A and B, two processes; demo only, probes not judged
+- [x] Video (Task 6a): docs/video/ (narration script, captions, build scripts), plan in docs/video_plan.md; rendered from the repo with my recorded narration, see docs/AI_USE_LOG.md
+- [ ] video_link.txt: link to the uploaded video
+- [x] Report: report.pdf (built from docs/report.md)
+- [ ] Zip

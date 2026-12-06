@@ -1,0 +1,299 @@
+1
+00:00:00,270 --> 00:00:08,454
+Hi, I'm Karthikeyan, 2025paml541. This is RecallBot, my Mini Project 1, variant V16:
+
+2
+00:00:08,454 --> 00:00:11,290
+an IT helpdesk assistant with layered memory.
+
+3
+00:00:11,792 --> 00:00:21,084
+V16 is a corporate IT helpdesk with twist C, codes and IDs, like VPN-ERR-809 or INC-0012345.
+
+4
+00:00:21,664 --> 00:00:32,216
+The window is six turns and 4,096 tokens. The model is qwen3.5 9B on Ollama, running locally; embeddings are MiniLM, 384 dimensions.
+
+5
+00:00:32,216 --> 00:00:36,780
+Retrieval is my own BM25 and dense search, fused with my own RRF.
+
+6
+00:00:36,864 --> 00:00:40,300
+Tools use SQLite, and memory is saved to disk.
+
+7
+00:00:40,818 --> 00:00:45,946
+Here's one turn through the pipeline. NLU finds the intent and any codes.
+
+8
+00:00:45,946 --> 00:00:50,529
+The state tracker keeps the booking slots and whether we're waiting for a yes.
+
+9
+00:00:50,529 --> 00:00:56,146
+The dialogue manager picks the action: a tool, a knowledge-base answer, or a memory recall.
+
+10
+00:00:56,146 --> 00:01:02,769
+KB retrieval fuses BM25 and dense results with RRF, and every answer cites its chunk.
+
+11
+00:01:02,769 --> 00:01:06,330
+All of this is assembled into a 4,096-token prompt.
+
+12
+00:01:06,330 --> 00:01:12,026
+There are four memory types. Short-term is the last six exchanges plus the dialogue state.
+
+13
+00:01:12,026 --> 00:01:17,718
+Semantic memory holds facts about the user. Episodic memory holds events and reflections.
+
+14
+00:01:17,881 --> 00:01:22,182
+Procedural memory is the skills files, loaded at run time.
+
+15
+00:01:22,564 --> 00:01:29,759
+The demo is run r18. Session A and Session B are two separate processes, five days apart.
+
+16
+00:01:29,836 --> 00:01:33,704
+Session B only knows what Session A wrote to disk.
+
+17
+00:01:34,166 --> 00:01:43,106
+Session A starts with an empty memory folder. The first fourteen turns are profile facts and knowledge questions; I'll fast-forward through them.
+
+18
+00:01:43,392 --> 00:01:46,828
+At turn 15 the user asks to book a repair slot.
+
+19
+00:01:47,234 --> 00:01:50,366
+The bot fills the slots one at a time.
+
+20
+00:01:50,580 --> 00:01:54,196
+At turn 17 the user says 'sometime after lunch'.
+
+21
+00:01:54,196 --> 00:02:00,000
+That's vague, so the bot doesn't guess: it gives the opening hours and asks for an exact time.
+
+22
+00:02:00,598 --> 00:02:04,382
+Once every slot is filled, it shows a summary and asks:
+
+23
+00:02:04,382 --> 00:02:06,402
+shall I book this, yes or no?
+
+24
+00:02:06,816 --> 00:02:12,032
+Only after 'Yes, book it' does it call the book_slot tool.
+
+25
+00:02:12,032 --> 00:02:16,132
+The reference is TB-20261202-008.
+
+26
+00:02:17,962 --> 00:02:21,890
+And here is that row in the SQLite back-end, for run r18.
+
+27
+00:02:21,890 --> 00:02:23,302
+The booking really happened.
+
+28
+00:02:26,833 --> 00:02:32,853
+Session A ends by writing two reflections into episodic memory, and the process exits.
+
+29
+00:02:34,433 --> 00:02:37,841
+Everything the bot remembers is now in these four files:
+
+30
+00:02:37,841 --> 00:02:43,653
+the semantic records and the episodes as JSON, and their vectors in the same row order.
+
+31
+00:02:44,083 --> 00:02:47,643
+Now Session B, a new process, five days later.
+
+32
+00:02:47,643 --> 00:02:53,047
+Its first line shows it loaded nine semantic records and twenty-six episodes from disk.
+
+33
+00:02:53,445 --> 00:02:58,169
+Turns 26 to 42 run, and then the sixteen probes.
+
+34
+00:02:59,235 --> 00:03:06,600
+R2: what's my employee ID? It answers EMP-20417 and cites SEM-A02-2.
+
+35
+00:03:07,291 --> 00:03:15,305
+Here's that record on disk: key employee_id, taken from turn 2 of Session A, status current.
+
+36
+00:03:15,439 --> 00:03:23,887
+E3: which licence had I decided to ask for? SW-TAB-CRE, citing EP-A23.
+
+37
+00:03:25,481 --> 00:03:31,245
+That's an episode from turn 23, five days earlier, importance 8, labelled decision.
+
+38
+00:03:32,234 --> 00:03:37,974
+In Session A, turn 24, the user asked the bot to forget their personal mobile number.
+
+39
+00:03:38,274 --> 00:03:43,702
+Here, after the restart, F2 asks for it and the bot says it was deleted.
+
+40
+00:03:44,132 --> 00:03:53,728
+grep finds the number zero times in memory, so the forget removed the records, the episodes and their vectors, and it holds across the restart.
+
+41
+00:03:54,606 --> 00:03:58,806
+A knowledge question: the first response time for a P2 ticket.
+
+42
+00:03:58,806 --> 00:04:06,922
+It answers 30 minutes and cites KB-SLA-001 at version 2026, chunk 128-01.
+
+43
+00:04:08,288 --> 00:04:12,796
+That chunk in the index has exactly that row: P2 High, 30 minutes.
+
+44
+00:04:16,455 --> 00:04:31,499
+Now a failure. E2 asks 'did I complain about anything before?' The user did complain, at turn 22, but in r07 and r17 the bot said it had no record.
+
+45
+00:04:31,527 --> 00:04:38,015
+The ranked list shows why. The top episode is the question itself, with cosine 0.57.
+
+46
+00:04:38,015 --> 00:04:48,199
+The real complaint, EP-A22, is down at rank 21, because the user said 'not happy', which shares no words with 'complain'.
+
+47
+00:04:48,199 --> 00:04:51,455
+That's a retrieval fault caused by how the memory was written.
+
+48
+00:04:51,455 --> 00:05:00,767
+The fix: label each episode's type when it's written, skip question episodes, and search only earlier sessions for 'before' or 'last time'.
+
+49
+00:05:00,767 --> 00:05:07,993
+Offline, in r14, that moved EP-A22 from rank 21 to rank 1.
+
+50
+00:05:07,993 --> 00:05:12,461
+This is the same analysis in the report, section 4(b).
+
+51
+00:05:13,993 --> 00:05:21,305
+Here's E2 without the fix, in r17: no record. And with the fix switched on, in r18:
+
+52
+00:05:21,305 --> 00:05:27,449
+'yes, you complained about INC-0012345', citing EP-A22.
+
+53
+00:05:28,683 --> 00:05:33,655
+On disk, EP-A22 now carries the label complaint.
+
+54
+00:05:35,436 --> 00:05:42,364
+Now the two scores I wrote myself. RRF adds one over sixty plus the rank from each ranker.
+
+55
+00:05:42,364 --> 00:05:49,872
+The episodic score adds recency, importance and relevance, each min-max normalised, with relevance weighted by two.
+
+56
+00:05:50,510 --> 00:05:51,710
+This is my RRF.
+
+57
+00:05:53,510 --> 00:05:58,162
+It takes one ranked list per ranker, with k equal to 60.
+
+58
+00:05:58,728 --> 00:06:06,532
+For each ranker it walks the list in rank order; the seen set makes sure a ranker counts each chunk only once.
+
+59
+00:06:07,442 --> 00:06:13,190
+Each chunk then gets one over k plus its rank, summed across rankers.
+
+60
+00:06:13,642 --> 00:06:18,638
+Because it uses ranks, I never have to calibrate BM25 scores against cosines.
+
+61
+00:06:19,732 --> 00:06:26,752
+hybrid() takes the dense top 20 and the BM25 top 20 and fuses them with that RRF.
+
+62
+00:06:27,630 --> 00:06:36,370
+BM25 keeps a code like VPN-ERR-809 as one rare term, which helps with twist C.
+
+63
+00:06:37,368 --> 00:06:42,056
+For episodic memory, recency decays 0.995 per hour.
+
+64
+00:06:42,056 --> 00:06:48,700
+I compared equal weights with relevance-heavy weights and kept 0.5, 0.5 and 2.
+
+65
+00:06:49,938 --> 00:06:53,390
+score() computes, for each of the user's episodes:
+
+66
+00:06:53,418 --> 00:07:03,278
+recency as 0.995 to the power of hours, importance as the LLM's 1-to-10 rating, and relevance as the cosine to the question.
+
+67
+00:07:03,556 --> 00:07:07,944
+norm() min-max scales each one to 0 to 1.
+
+68
+00:07:08,556 --> 00:07:18,816
+Then the weighted sum. With equal weights, recency pushed five-day-old episodes down to rank 13 or 14, which is why relevance gets a weight of 2.
+
+69
+00:07:19,318 --> 00:07:25,562
+And search_episodes applies the two filters from the fix before taking the top 3.
+
+70
+00:07:25,944 --> 00:07:38,336
+The results. In the ablation, probes passed go from 4 out of 21 with no RAG, to 11 with hybrid retrieval, 17 with semantic memory, and 20 with the full hybrid_mem.
+
+71
+00:07:38,336 --> 00:07:44,364
+Each layer costs tokens: hybrid_mem costs about twice as much as trim per month.
+
+72
+00:07:44,624 --> 00:07:50,956
+For one year of memory I'd use HNSW, M 16, ef_search 64.
+
+73
+00:07:51,930 --> 00:07:54,566
+That's the ablation table from the report.
+
+74
+00:07:57,930 --> 00:08:02,178
+Everything is reproducible from the README, and every call is in the log.
+
+75
+00:08:02,178 --> 00:08:03,378
+Thank you.
