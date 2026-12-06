@@ -6,7 +6,7 @@ Karthikeyan B, 2025paml541, variant V16. The full dated log is in `docs/AI_USE_L
 
 | Tool | What for |
 |---|---|
-| **Claude Code** (Anthropic), the AI coding assistant | Writing and debugging the code in `src/` and `tests/` (BM25, RRF, chunker, retriever, NLU, state tracker, dialogue manager, memory, evaluation scripts). Drafting the 17 fictional knowledge-base documents in `data/kb/`, the test conversation, kb_questions and probes. Drafting the probe verdicts, the 12 reference rubric ratings and the write-ups for Tasks 3-5. |
+| **Claude Code** (Anthropic), the AI coding assistant | Writing and debugging the code in `src/` and `tests/` (BM25, RRF, chunker, retriever, NLU, state tracker, dialogue manager, memory, evaluation scripts). Drafting the 17 fictional knowledge-base documents in `data/kb/`, the test conversation, kb_questions and probes. Drafting the probe verdicts, the 12 reference rubric ratings and the write-ups for Tasks 3-5. Making the demo video (Task 6a): the slides, the views of the source files and report pages, the terminal replay of run r18's recorded output, fitting my recorded narration to the scenes (pauses shortened, 1.25× speed) and the captions. The narration is my own voice; the visuals are rendered from the repo's files, not a screen capture. |
 | **Ollama, `qwen3.5:9b-mlx`** (local) | The bot's chat model in every configuration, and the LLM judge for the rubric (Task 4a). This is the system under test, not an assistant. |
 
 I reviewed the AI-drafted work before using it. I checked every probe verdict and reference rating myself and

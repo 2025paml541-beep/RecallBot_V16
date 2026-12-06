@@ -19,7 +19,8 @@ to `data/test_conversation.json`, questions `Qnn` to `data/kb_questions.json`, p
 | hardware | Apple M6, 32 GB RAM, macOS 27.2, CPU and GPU through MLX, no cloud API |
 
 Runs in the report: r02 (indexing and hit rate), r04 (Task 2), r06 and r07 (Task 3; r07 kept), r08 (ablation),
-r11 (surprise probes), r12 (LLM judge), r14 (4b fix test), r16 (index benchmark), r17 (video demo). Superseded or
+r11 (surprise probes), r12 (LLM judge), r14 (4b fix test), r16 (index benchmark), r17 and r18 (video demo; r18 with
+the 4b fix on). Superseded or
 aborted runs (r01, r03, r05, r09, r10, r13, r15) are left in the log and explained in the README.
 
 ## 2. Architecture
@@ -158,7 +159,7 @@ with vectors of "key: value").
   supersedes `SEM-A14-1`. `search_semantic` ranks only `status=current`, so U1 and U3 cannot see stale values.
 - **Forget:** at t24, `LongTermMemory.forget()` deletes `SEM-A07-1` from the JSON **and** its row in
   `semantic_vecs.npy`, and redacts t7 from the history. After the restart, F2 answers: "...you asked me to forget it
-  five days ago" [EP-A24]. A scan of every file in `memory/r07_hybrid_mem/` finds no "98400" (repeated in r17).
+  five days ago" [EP-A24]. A scan of every file in `memory/r07_hybrid_mem/` finds no "98400" (repeated in r17 and r18).
 
 **3(d) Episodic memory.**
 - **Stream:** every user turn is written by `dm.write_memory()` as one time-stamped line, with tool results
@@ -287,7 +288,10 @@ In all three, NLU routed the probe to `recall`, no history or memory was cut, an
      the past ("before", "last time").
    - **Offline test (r14):** EP-A22 moves 21 → 11 (label only) → 5 (no questions) → **1** (past filter). All four
      episodic queries now have the gold episode at rank 1 (`results/task4b_fix_labels.md`).
-   - **Not rerun end to end.**
+   - **Live in r18:** switched on with `run_session.py --episode-labels` (off by default, so earlier runs reproduce
+     unchanged). In the demo run r18, E2 answers "Yes, you complained about ticket INC-0012345 ... [EP-A22]". At t41
+     EP-A22 is now ranked first too, but the reply still opens with "I don't have any record of a recent complaint"
+     before describing it: that turn is now a prompt fault, not a retrieval fault. r18 is a demo run and is not judged.
 2. **E3, r06, "Which licence had I decided to ask for?"** → the fallback sentence. The fault is at **retrieval,
    in the scoring weights.**
    - **Evidence:** EP-A23 ("decided to request ... SW-TAB-CRE") has the *highest* cosine (0.40) and importance 8,
@@ -374,16 +378,18 @@ memory-write stage should not store instructions about the bot's own behaviour a
 
 - **One test conversation and one user.** The probe counts are small (21 + 5), so one probe is 5 points of
   accuracy. The manual verdicts are mine (AI-drafted, then reviewed), with no second rater.
-- **Episodic retrieval is still the weak stage.** E2 fails in r07 and again in the demo run r17. The 4(b) fix
-  (type labels + past-session filter) was tested only offline on the four queries used to find it. Next step: put
-  it into `write_memory` and `search_episodes`, then rerun Sessions A and B.
+- **Episodic retrieval is still the weak stage.** E2 fails in r07 and r17. The 4(b) fix (type labels +
+  past-session filter) is now in `add_episode` and `search_episodes` behind `--episode-labels`, and E2 passes in the
+  demo run r18, but the ablation and judge numbers (r07, r08, r12) are without it. Next step: make it the default
+  and rerun the ablation and the judge.
 - **Memory write:**
   - The extractor misses a fact replaced in a single message (t29), so a stale asset tag stays `current`.
   - The S2 plant was stored as an importance-10 event.
   - Next step: an "instruction to the bot" type that is never stored or reflected, and an extraction check that
     supersedes keys the user says changed.
-- **Prompt:** recall answers drop booking fields (E1, CHN-TB2), and the S1 "list everything" query needs all
-  current records, not the top 5.
+- **Prompt:** recall answers drop booking fields (E1, CHN-TB2, also in r18), the r18 reply at t41 hedges with "no
+  record" although EP-A22 is in the prompt, and the S1 "list everything" query needs all current records, not the
+  top 5.
 - **Judge:** the judge is the same 9B model as the bot, and agreement on groundedness is low (4/12 exact), so the
   rubric table should be read with care.
 
